@@ -1,0 +1,198 @@
+﻿using MauiAppproject.Models;
+using System.Diagnostics;
+
+namespace MauiAppproject
+{
+    public partial class ReportDetailPage : ContentPage
+    {
+        private IncidentReport _report;
+
+        public ReportDetailPage(IncidentReport report)
+        {
+            try
+            {
+                InitializeComponent();
+                _report = report;
+                LoadReportDetails();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] ReportDetailPage constructor: {ex}");
+            }
+        }
+
+        private void LoadReportDetails()
+        {
+            try
+            {
+                if (_report == null)
+                {
+                    Debug.WriteLine("[ERROR] LoadReportDetails - _report is null");
+                    return;
+                }
+
+                Debug.WriteLine($"[LOG] LoadReportDetails - Loading report {_report.ReferenceNumber}");
+
+                // Set header icon and type
+                if (IncidentIcon != null) IncidentIcon.Text = _report.IconEmoji;
+                if (IncidentTypeValue != null) IncidentTypeValue.Text = _report.IncidentType ?? "Unknown";
+                if (ReferenceLabel != null) ReferenceLabel.Text = $"#{_report.ReferenceNumber}";
+                if (StatusLabel != null) StatusLabel.Text = _report.Status ?? "Unknown";
+                if (DateLabel != null) DateLabel.Text = _report.SubmittedAt.ToString("MMM dd, yyyy HH:mm");
+                if (LocationLabel != null) LocationLabel.Text = _report.Location ?? "No location";
+
+                // Load media
+                LoadMedia();
+
+                Debug.WriteLine("[LOG] LoadReportDetails - Complete");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] LoadReportDetails: {ex}");
+            }
+        }
+
+        private void LoadMedia()
+        {
+            try
+            {
+                Debug.WriteLine("[LOG] LoadMedia - Starting");
+
+                if (_report?.MediaPaths == null || _report.MediaPaths.Count == 0)
+                {
+                    Debug.WriteLine("[LOG] LoadMedia - No media paths found");
+                    ShowNoMedia();
+                    return;
+                }
+
+                Debug.WriteLine($"[LOG] LoadMedia - Found {_report.MediaPaths.Count} media files");
+
+                // Convert file paths to ImageSource objects
+                var mediaSources = new List<object>();
+
+                foreach (var path in _report.MediaPaths)
+                {
+                    try
+                    {
+                        if (string.IsNullOrEmpty(path))
+                        {
+                            Debug.WriteLine("[WARNING] LoadMedia - Empty path");
+                            continue;
+                        }
+
+                        if (File.Exists(path))
+                        {
+                            var imageSource = ImageSource.FromFile(path);
+                            mediaSources.Add(imageSource);
+                            Debug.WriteLine($"[LOG] LoadMedia - Added image: {Path.GetFileName(path)}");
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"[WARNING] LoadMedia - File not found: {path}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ERROR] LoadMedia - Processing file: {ex.Message}");
+                    }
+                }
+
+                if (mediaSources.Count > 0)
+                {
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        try
+                        {
+                            MediaCollection.ItemsSource = mediaSources;
+                            NoMediaLayout.IsVisible = false;
+                            MediaCollection.IsVisible = true;
+                            Debug.WriteLine($"[LOG] LoadMedia - UI Updated with {mediaSources.Count} images");
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"[ERROR] LoadMedia - UI update: {ex}");
+                        }
+                    });
+                }
+                else
+                {
+                    Debug.WriteLine("[LOG] LoadMedia - No valid media sources found");
+                    ShowNoMedia();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] LoadMedia: {ex}");
+                ShowNoMedia();
+            }
+        }
+
+        private void ShowNoMedia()
+        {
+            try
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    if (NoMediaLayout != null) NoMediaLayout.IsVisible = true;
+                    if (MediaCollection != null) MediaCollection.IsVisible = false;
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] ShowNoMedia: {ex}");
+            }
+        }
+
+        private async void OnBackClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                await Navigation.PopAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnBackClicked: {ex}");
+            }
+        }
+
+        private async void OnViewAllClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                await DisplayAlert("View All", "Opening full-screen media viewer...", "OK");
+                // TODO: Implement full-screen image viewer
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnViewAllClicked: {ex}");
+            }
+        }
+
+        private async void OnEditStatusClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                string action = await DisplayActionSheet(
+                    "Update Status",
+                    "Cancel",
+                    null,
+                    "Acknowledged",
+                    "In Progress",
+                    "Resolved");
+
+                if (!string.IsNullOrEmpty(action) && action != "Cancel")
+                {
+                    _report.Status = action;
+                    StatusLabel.Text = action;
+                    Debug.WriteLine($"[LOG] Status updated to {action}");
+                    await DisplayAlert("Success", $"Status updated to {action}", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnEditStatusClicked: {ex}");
+                await DisplayAlert("Error", "Failed to update status", "OK");
+            }
+        }
+    }
+}

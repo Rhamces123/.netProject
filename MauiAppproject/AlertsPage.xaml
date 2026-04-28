@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.AlertsPage"
+             Title="Emergency Alerts">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        
+        <!-- Header Section -->
+        <Grid Grid.Row="0" HeightRequest="80" BackgroundColor="#FF6B6B" Padding="20">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" x:Name="BackButton" Text="←" BackgroundColor="Transparent" 
+                        TextColor="White" FontSize="20" Clicked="OnBackClicked" WidthRequest="40"/>
+                <Label Grid.Column="1" Text="Emergency Alerts" TextColor="White" FontSize="20" 
+                       FontAttributes="Bold" VerticalOptions="Center" Margin="10,0"/>
+                <Frame Grid.Column="2" BackgroundColor="#D32F2F" CornerRadius="17" 
+                       WidthRequest="35" HeightRequest="35" Padding="0" HasShadow="False">
+                    <Label x:Name="AlertCountLabel" Text="0" TextColor="White" FontSize="16" 
+                           FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center"/>
+                </Frame>
+            </Grid>
+        </Grid>
+
+        <!-- Filter/Search Section -->
+        <Grid Grid.Row="1" Padding="15" RowDefinitions="*" ColumnDefinitions="*,Auto">
+            <SearchBar Grid.Column="0" x:Name="SearchBar" Placeholder="Search alerts..." 
+                       BackgroundColor="#F5F5F5"
+                       TextChanged="OnSearchChanged" />
+            <Button Grid.Column="1" Text="⚙️" BackgroundColor="Transparent" FontSize="20" 
+                    Clicked="OnFilterClicked" Margin="10,0,0,0"/>
+        </Grid>
+
+        <!-- Alerts List -->
+        <CollectionView Grid.Row="2" x:Name="AlertsCollectionView" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <!-- Alert Card -->
+                    <Frame Padding="0" CornerRadius="12" HasShadow="True" 
+                           BackgroundColor="White" Margin="15,0" BorderColor="#E0E0E0">
+                        <Grid Padding="15" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                            
+                            <!-- Alert Title and Status -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Margin="0,0,0,0" Spacing="5">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label x:Name="IconLabel" Text="{Binding IconEmoji}" FontSize="20"/>
+                                    <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" 
+                                           TextColor="#212121" VerticalOptions="Center"/>
+                                    <!-- User Report Badge -->
+                                    <Frame x:Name="UserReportBadge"
+                                           BackgroundColor="#2196F3"
+                                           CornerRadius="4"
+                                           Padding="6,2"
+                                           HasShadow="False"
+                                           VerticalOptions="Center"
+                                           IsVisible="{Binding IsUserReported}">
+                                        <Label Text="USER REPORT"
+                                               FontSize="9"
+                                               FontAttributes="Bold"
+                                               TextColor="White"/>
+                                    </Frame>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+
+                            <!-- Time -->
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding CreatedAt, StringFormat='{0:t}'}" 
+                                   FontSize="12" TextColor="#999" VerticalOptions="Start" Margin="10,0,0,0"/>
+
+                            <!-- Location -->
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,5,0,0" Spacing="5">
+                                <Label Text="📍" FontSize="12"/>
+                                <Label Text="{Binding Location}" FontSize="12" TextColor="#666"/>
+                            </HorizontalStackLayout>
+
+                            <!-- Description -->
+                            <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
+                                   Text="{Binding Description}" FontSize="12" TextColor="#555" 
+                                   LineBreakMode="TailTruncation" Margin="0,8,0,0" MaxLines="2"/>
+
+                            <!-- Footer Info -->
+                            <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
+                                                   Margin="0,10,0,0" Spacing="8">
+                                <!-- Reporter Information (for user reports) -->
+                                <HorizontalStackLayout Spacing="5" IsVisible="{Binding IsUserReported}">
+                                    <Label Text="👤" FontSize="12"/>
+                                    <Label Text="{Binding ReporterName, StringFormat='Reported by {0}'}" 
+                                           FontSize="11" TextColor="#2196F3" FontAttributes="Bold"/>
+                                    <Label Text="•" FontSize="10" TextColor="#999"/>
+                                    <Label Text="{Binding NotifiedUsers, StringFormat='{0} users notified'}" 
+                                           FontSize="11" TextColor="#4CAF50"/>
+                                </HorizontalStackLayout>
+                                
+                                <!-- Standard Alert Info -->
+                                <HorizontalStackLayout Spacing="15">
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Label Text="👥" FontSize="12"/>
+                                        <Label Text="{Binding AffectedPeople, StringFormat='Affecting {0} people'}" 
+                                               FontSize="11" TextColor="#888"/>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Category}" FontSize="11" TextColor="#888" 
+                                           BackgroundColor="#F0F0F0" Padding="8,2"/>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Grid>
+                        
+                        <!-- Tap Gesture -->
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAlertTapped" CommandParameter="{Binding}"/>
+                        </Frame.GestureRecognizers>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Empty State -->
+        <VerticalStackLayout Grid.Row="2" HorizontalOptions="Center" VerticalOptions="Center" 
+                             Spacing="20" x:Name="EmptyStateLayout" IsVisible="False" Padding="20">
+            <Label Text="🔔" FontSize="48" HorizontalOptions="Center"/>
+            <Label Text="No Active Alerts" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center"/>
+            <Label Text="All clear! No emergency alerts at this time." FontSize="14" TextColor="#666" 
+                   HorizontalTextAlignment="Center"/>
+        </VerticalStackLayout>
+
+        <!-- Bottom Action Bar -->
+        <Grid Grid.Row="3" Padding="15" ColumnDefinitions="*,*,*" ColumnSpacing="10" BackgroundColor="#F5F5F5">
+            <Button Grid.Column="0" Text="🔄 Refresh" BackgroundColor="#2196F3" TextColor="White" 
+                    Clicked="OnRefreshClicked"/>
+            <Button Grid.Column="1" Text="📢 Subscribe" BackgroundColor="#4CAF50" TextColor="White" 
+                    Clicked="OnSubscribeClicked"/>
+            <Button Grid.Column="2" Text="🚨 Report" BackgroundColor="#FF6B6B" TextColor="White" 
+                    Clicked="OnReportEmergencyClicked"/>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

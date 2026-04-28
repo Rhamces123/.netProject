@@ -1,0 +1,162 @@
+﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Media;
+using System.Collections.ObjectModel;
+using MauiAppproject.Models;
+using MauiAppproject.Services;
+
+namespace MauiAppproject
+{
+    public partial class ReportIncidentPage : ContentPage
+    {
+        private ObservableCollection<string> attachedMedia = new ObservableCollection<string>();
+
+        public ReportIncidentPage()
+        {
+            InitializeComponent();
+            
+            // Initialize incident types
+            var incidentTypes = new List<string>
+            {
+                "Fire",
+                "Medical Emergency",
+                "Traffic Accident",
+                "Crime",
+                "Natural Disaster",
+                "Public Safety",
+                "Other"
+            };
+            IncidentTypePicker.ItemsSource = incidentTypes;
+        }
+
+        private async void OnBackClicked(object? sender, EventArgs e)
+        {
+            await Navigation.PopAsync();
+        }
+
+        private async void OnUseCurrentLocation(object? sender, EventArgs e)
+        {
+            try
+            {
+                var location = await Geolocation.Default.GetLastKnownLocationAsync();
+                if (location != null)
+                {
+                    LocationEditor.Text = $"Lat: {location.Latitude:F6}, Lng: {location.Longitude:F6}";
+                }
+                else
+                {
+                    await DisplayAlert("Location", "Unable to get current location", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", $"Location error: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnTakePhoto(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (MediaPicker.Default.IsCaptureSupported)
+                {
+                    FileResult photo = await MediaPicker.Default.CapturePhotoAsync();
+                    if (photo != null)
+                    {
+                        attachedMedia.Add(photo.FullPath);
+                        UpdateMediaPreview();
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Camera", "Camera not available", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", $"Camera error: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnTakeVideo(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (MediaPicker.Default.IsCaptureSupported)
+                {
+                    FileResult video = await MediaPicker.Default.CaptureVideoAsync();
+                    if (video != null)
+                    {
+                        attachedMedia.Add(video.FullPath);
+                        UpdateMediaPreview();
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Camera", "Video recording not available", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", $"Video error: {ex.Message}", "OK");
+            }
+        }
+
+        private void UpdateMediaPreview()
+        {
+            if (attachedMedia.Count > 0)
+            {
+                MediaPreviewFrame.IsVisible = true;
+                NoMediaLabel.IsVisible = false;
+                MediaContainer.ItemsSource = attachedMedia;
+            }
+            else
+            {
+                MediaPreviewFrame.IsVisible = false;
+                NoMediaLabel.IsVisible = true;
+            }
+        }
+
+        private async void OnSubmitClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                // Validate required fields
+                if (IncidentTypePicker.SelectedItem == null)
+                {
+                    await DisplayAlert("Validation", "Please select an incident type", "OK");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(LocationEditor.Text))
+                {
+                    await DisplayAlert("Validation", "Please enter a location", "OK");
+                    return;
+                }
+
+                // Show confirmation
+                bool confirm = await DisplayAlert(
+                    "Confirm Submission", 
+                    $"Are you sure you want to submit this incident report?", 
+                    "Yes", 
+                    "No");
+
+                if (confirm)
+                {
+                    // Here you would normally send the data to your backend/service
+                    await DisplayAlert(
+                        "Success", 
+                        "Incident report submitted successfully. Emergency services have been notified.", 
+                        "OK");
+                    
+                    // Navigate back to main page
+                    await Navigation.PopAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", $"Submission failed: {ex.Message}", "OK");
+            }
+        }
+    }
+}

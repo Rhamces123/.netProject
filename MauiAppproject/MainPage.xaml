@@ -1,0 +1,148 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.MainPage"
+             BackgroundColor="#F3F4F6">
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Main Content -->
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="12" Spacing="12">
+
+                <Grid Padding="0" ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="Public Disaster Alerts" FontSize="16" FontAttributes="Bold" TextColor="#333" />
+                        <Label Text="Stay informed and act quickly" FontSize="12" TextColor="#777" />
+                    </VerticalStackLayout>
+
+                    <Image Grid.Column="1" x:Name="ProfileImage" Source="profilepic.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFill">
+                        <Image.Clip>
+                            <EllipseGeometry Center="18,18" RadiusX="18" RadiusY="18"/>
+                        </Image.Clip>
+                        <Image.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnProfileImageTapped"/>
+                        </Image.GestureRecognizers>
+                    </Image>
+                </Grid>
+
+                <Frame x:Name="DisasterStatusBanner"
+                       BackgroundColor="#E8F5E9"
+                       CornerRadius="16"
+                       Padding="16"
+                       HasShadow="True">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                        <Frame Grid.Column="0" BackgroundColor="#4CAF50" CornerRadius="20" WidthRequest="40" HeightRequest="40" Padding="0" HasShadow="False">
+                            <Label x:Name="DisasterStatusIcon" Text="✓" TextColor="White" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Frame>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label x:Name="DisasterStatusTitle" Text="Safe" FontSize="16" FontAttributes="Bold" TextColor="#1B5E20" />
+                            <Label x:Name="DisasterStatusSubtitle" Text="No active warnings in your area" FontSize="12" TextColor="#2E7D32" />
+                            <Label x:Name="DisasterStatusUpdated" Text="Last updated: --" FontSize="11" TextColor="#388E3C" />
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="2" Text="↻" BackgroundColor="Transparent" TextColor="#2E7D32" FontSize="18" Clicked="OnRefreshStatusClicked" />
+                    </Grid>
+                </Frame>
+
+                <Frame BackgroundColor="White" CornerRadius="18" Padding="16" HasShadow="True">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
+                        <Label Text="SOS Emergency" FontSize="14" FontAttributes="Bold" TextColor="#333" />
+                        <Button Grid.Row="1" x:Name="SosButton" Text="SOS" BackgroundColor="#D32F2F" TextColor="White" FontSize="22" FontAttributes="Bold" CornerRadius="28" HeightRequest="56" Clicked="OnSosClicked" />
+                    </Grid>
+                </Frame>
+
+                <Label Text="Quick Menu" FontSize="16" FontAttributes="Bold" TextColor="#333" Margin="0,4,0,0" />
+
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto" ColumnSpacing="10" RowSpacing="10">
+                    <Frame Grid.Row="0" Grid.Column="0" BackgroundColor="White" CornerRadius="16" Padding="14" HasShadow="True">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAlertsTapped"/>
+                        </Frame.GestureRecognizers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Grid WidthRequest="52" HeightRequest="52">
+                                <Frame BackgroundColor="#FB8C00" CornerRadius="26" Padding="0" HasShadow="False">
+                                    <Label Text="🔔" TextColor="White" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Frame>
+                                <Frame x:Name="AlertsBadgeFrame"
+                                       BackgroundColor="#D32F2F"
+                                       CornerRadius="10"
+                                       Padding="6,2"
+                                       HasShadow="False"
+                                       HorizontalOptions="End"
+                                       VerticalOptions="Start"
+                                       Margin="0,-6,-6,0"
+                                       IsVisible="False">
+                                    <Label x:Name="AlertsBadgeLabel"
+                                           Text="0"
+                                           TextColor="White"
+                                           FontSize="10"
+                                           FontAttributes="Bold"
+                                           HorizontalTextAlignment="Center"
+                                           VerticalTextAlignment="Center" />
+                                </Frame>
+                            </Grid>
+                            <Label Text="Alerts" TextColor="#333" FontSize="14" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <Frame Grid.Row="0" Grid.Column="1" BackgroundColor="White" CornerRadius="16" Padding="14" HasShadow="True">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMapTapped"/>
+                        </Frame.GestureRecognizers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Frame WidthRequest="52" HeightRequest="52" BackgroundColor="#FBC02D" CornerRadius="26" Padding="0" HasShadow="False">
+                                <Label Text="🗺️" TextColor="White" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Frame>
+                            <Label Text="Map" TextColor="#333" FontSize="14" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <Frame Grid.Row="0" Grid.Column="2" BackgroundColor="White" CornerRadius="16" Padding="14" HasShadow="True">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnReportIncidentTapped"/>
+                        </Frame.GestureRecognizers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Frame WidthRequest="52" HeightRequest="52" BackgroundColor="#FF9800" CornerRadius="26" Padding="0" HasShadow="False">
+                                <Label Text="📝" TextColor="White" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Frame>
+                            <Label Text="Report" TextColor="#333" FontSize="14" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                </Grid>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom Navigation -->
+        <Grid Grid.Row="1" HeightRequest="60" BackgroundColor="White">
+            <Grid ColumnDefinitions="*,*,*,*">
+                <Button Grid.Column="0" x:Name="HomeBtn" Text="🏠" BackgroundColor="Transparent" TextColor="#FF9800" FontSize="20" Clicked="OnHomeClicked"/>
+                <Button Grid.Column="1" x:Name="ReportBtn" Text="📝" BackgroundColor="Transparent" TextColor="#666" FontSize="20" Clicked="OnReportsClicked"/>
+                <Grid Grid.Column="2">
+                    <Button x:Name="AlertsBtn" Text="🔔" BackgroundColor="Transparent" TextColor="#666" FontSize="20" Clicked="OnAlertsNavClicked"/>
+                    <Frame x:Name="AlertsNavBadgeFrame"
+                           BackgroundColor="#D32F2F"
+                           CornerRadius="10"
+                           Padding="5,1"
+                           HasShadow="False"
+                           HorizontalOptions="End"
+                           VerticalOptions="Start"
+                           Margin="0,10,10,0"
+                           IsVisible="False">
+                        <Label x:Name="AlertsNavBadgeLabel"
+                               Text="0"
+                               TextColor="White"
+                               FontSize="10"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center" />
+                    </Frame>
+                </Grid>
+                <Button Grid.Column="3" x:Name="ProfileBtn" Text="👤" BackgroundColor="Transparent" TextColor="#666" FontSize="20" Clicked="OnProfileClicked"/>
+            </Grid>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

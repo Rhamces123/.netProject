@@ -1,0 +1,448 @@
+﻿using Microsoft.Maui.Controls.Maps;
+using Microsoft.Maui.Devices.Sensors;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Maps;
+using System;
+using System.Diagnostics;
+
+namespace MauiAppproject
+{
+    public partial class MapPage : ContentPage
+    {
+        private CancellationTokenSource? _locationCts;
+        private bool _isTracking = true;
+        private bool _is3DMode = false;
+        private Location? _currentLocation;
+        private List<Pin> _nearbyPins = new();
+
+        public MapPage()
+        {
+            InitializeComponent();
+            _ = InitializeMapAsync();
+        }
+
+        private async Task InitializeMapAsync()
+        {
+            try
+            {
+                // Request location permissions
+                var status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                if (status != PermissionStatus.Granted)
+                {
+                    LocationLabel.Text = "Location permission denied";
+                    CoordsLabel.Text = "Enable location in settings";
+                    return;
+                }
+
+                // Get initial location
+                await GetCurrentLocationAsync();
+
+                // Start location tracking
+                StartLocationTracking();
+
+                // Subscribe to MapClicked and ensure handler performs UI work on the main thread.
+                // This avoids Android JavaProxy exceptions caused by creating/updating Pins off the UI thread.
+                try
+                {
+                    MainThread.BeginInvokeOnMainThread(() => NativeMap.MapClicked += OnMapClicked);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[MapPage WARN] Could not subscribe to MapClicked: {ex.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] InitializeMapAsync: {ex.Message}");
+                LocationLabel.Text = "Error initializing map";
+            }
+        }
+
+        private async Task GetCurrentLocationAsync()
+        {
+            try
+            {
+                var location = await Geolocation.GetLastKnownLocationAsync();
+                
+                if (location == null)
+                {
+                    location = await Geolocation.GetLocationAsync(
+                        new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(10)));
+                }
+
+                if (location != null)
+                {
+                    _currentLocation = location;
+                    UpdateMapLocation(location);
+                    UpdateLocationLabel(location);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] GetCurrentLocationAsync: {ex.Message}");
+            }
+        }
+
+        private void StartLocationTracking()
+        {
+            try
+            {
+                _locationCts = new CancellationTokenSource();
+                var token = _locationCts.Token;
+
+                // Use a timer for location updates since ListenForLocationChangesAsync is not available
+                _ = Task.Run(async () =>
+                {
+                    while (!token.IsCancellationRequested)
+                    {
+                        try
+                        {
+                            var location = await Geolocation.GetLocationAsync(
+                                new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(5)));
+                            
+                            if (location != null)
+                            {
+                                _currentLocation = location;
+                                
+                                MainThread.BeginInvokeOnMainThread(() =>
+                                {
+                                    UpdateLocationLabel(location);
+                                    if (_isTracking)
+                                    {
+                                        UpdateMapLocation(location);
+                                    }
+                                });
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"[MapPage ERROR] Location update: {ex.Message}");
+                        }
+                        
+                        // Update every 3 seconds
+                        await Task.Delay(3000, token);
+                    }
+                }, token);
+
+                Debug.WriteLine("[MapPage] Location tracking started");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] StartLocationTracking: {ex.Message}");
+            }
+        }
+
+        private void UpdateMapLocation(Location location)
+        {
+            try
+            {
+                var position = new Location(location.Latitude, location.Longitude);
+                
+                // Move map to current location with animation
+                NativeMap.MoveToRegion(MapSpan.FromCenterAndRadius(position, Distance.FromMeters(500)));
+                
+                Debug.WriteLine($"[MapPage] Map updated to: {location.Latitude}, {location.Longitude}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] UpdateMapLocation: {ex.Message}");
+            }
+        }
+
+        private void UpdateLocationLabel(Location location)
+        {
+            try
+            {
+                CoordsLabel.Text = $"Lat: {location.Latitude:F6}, Lng: {location.Longitude:F6}";
+                
+                // Try to get address from coordinates
+                _ = GetAddressFromLocationAsync(location);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] UpdateLocationLabel: {ex.Message}");
+            }
+        }
+
+        private async Task GetAddressFromLocationAsync(Location location)
+        {
+            try
+            {
+                var placemarks = await Geocoding.GetPlacemarksAsync(location.Latitude, location.Longitude);
+                var placemark = placemarks?.FirstOrDefault();
+                
+                if (placemark != null)
+                {
+                    // Directly access Placemark properties
+                    var subLocality = placemark.SubLocality ?? "";
+                    var locality = placemark.Locality ?? "";
+                    var adminArea = placemark.AdminArea ?? "";
+                    
+                    var addressParts = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(subLocality))
+                        addressParts.Add(subLocality);
+                    if (!string.IsNullOrWhiteSpace(locality))
+                        addressParts.Add(locality);
+                    if (!string.IsNullOrWhiteSpace(adminArea))
+                        addressParts.Add(adminArea);
+                    
+                    var address = string.Join(", ", addressParts);
+                    if (string.IsNullOrWhiteSpace(address))
+                    {
+                        address = "Current Location";
+                    }
+                    
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        LocationLabel.Text = address;
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] GetAddressFromLocationAsync: {ex.Message}");
+            }
+        }
+
+        private void OnMapClicked(object? sender, MapClickedEventArgs e)
+        {
+            try
+            {
+                // Ensure all UI operations (Pin creation, map updates) run on the main thread.
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    try
+                    {
+                        // Add a temporary pin at the tapped location and center the map on it.
+                        var tappedLocation = new Location(e.Position.Latitude, e.Position.Longitude);
+
+                        var pin = new Pin
+                        {
+                            Label = "Selected Location",
+                            Location = tappedLocation,
+                            Type = PinType.Place
+                        };
+
+                        NativeMap.Pins.Add(pin);
+                        _nearbyPins.Add(pin);
+
+                        NativeMap.MoveToRegion(MapSpan.FromCenterAndRadius(tappedLocation, Distance.FromMeters(500)));
+                    }
+                    catch (Exception uiEx)
+                    {
+                        Debug.WriteLine($"[MapPage ERROR] OnMapClicked (UI): {uiEx}");
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnMapClicked: {ex}");
+            }
+        }
+
+        private void OnToggleTrackingClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                _isTracking = !_isTracking;
+                
+                if (_isTracking)
+                {
+                    TrackingButton.Text = "Stop Tracking";
+                    TrackingButton.BackgroundColor = Color.FromArgb("#4CAF50");
+                    
+                    // Center map on current location
+                    if (_currentLocation != null)
+                    {
+                        UpdateMapLocation(_currentLocation);
+                    }
+                }
+                else
+                {
+                    TrackingButton.Text = "Start Tracking";
+                    TrackingButton.BackgroundColor = Color.FromArgb("#FF6B6B");
+                }
+                
+                Debug.WriteLine($"[MapPage] Tracking: {_isTracking}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnToggleTrackingClicked: {ex.Message}");
+            }
+        }
+
+        private void OnMyLocationClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (_currentLocation != null)
+                {
+                    UpdateMapLocation(_currentLocation);
+                }
+                else
+                {
+                    _ = GetCurrentLocationAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnMyLocationClicked: {ex.Message}");
+            }
+        }
+
+        private void OnToggleMapTypeClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (NativeMap.MapType == MapType.Street)
+                {
+                    NativeMap.MapType = MapType.Satellite;
+                    MapTypeButton.Text = "Street";
+                    MapTypeButton.BackgroundColor = Color.FromArgb("#4CAF50");
+                }
+                else
+                {
+                    NativeMap.MapType = MapType.Street;
+                    MapTypeButton.Text = "Satellite";
+                    MapTypeButton.BackgroundColor = Color.FromArgb("#2196F3");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnToggleMapTypeClicked: {ex.Message}");
+            }
+        }
+
+        private void OnToggle3DClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                _is3DMode = !_is3DMode;
+                
+                // Note: 3D map view depends on platform capabilities
+                // On Android with Google Maps, this enables tilt gestures
+                // On iOS with Apple Maps, this enables pitch
+                
+                if (_is3DMode)
+                {
+                    Toggle3DButton.BackgroundColor = Color.FromArgb("#9C27B0");
+                    Toggle3DButton.Text = "2D";
+                    
+                    // Show info message
+                    DisplayAlert("3D Mode", "Tilt and rotate the map using two fingers to explore in 3D", "OK");
+                }
+                else
+                {
+                    Toggle3DButton.BackgroundColor = Color.FromArgb("#FF6B6B");
+                    Toggle3DButton.Text = "3D";
+                }
+                
+                Debug.WriteLine($"[MapPage] 3D Mode: {_is3DMode}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnToggle3DClicked: {ex.Message}");
+            }
+        }
+
+        private async void OnNearbyPlacesClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (_currentLocation == null)
+                {
+                    await DisplayAlert("Error", "Current location not available", "OK");
+                    return;
+                }
+
+                // Clear previous pins
+                NativeMap.Pins.Clear();
+                _nearbyPins.Clear();
+
+                // Add some simulated nearby places (in a real app, you'd use Places API)
+                var nearbyPlaces = new[]
+                {
+                    new { Name = "Police Station", Lat = _currentLocation.Latitude + 0.002, Lng = _currentLocation.Longitude + 0.002, Type = PinType.SavedPin },
+                    new { Name = "Hospital", Lat = _currentLocation.Latitude - 0.0015, Lng = _currentLocation.Longitude + 0.001, Type = PinType.SavedPin },
+                    new { Name = "Fire Station", Lat = _currentLocation.Latitude + 0.001, Lng = _currentLocation.Longitude - 0.002, Type = PinType.SavedPin },
+                    new { Name = "Evacuation Center", Lat = _currentLocation.Latitude - 0.002, Lng = _currentLocation.Longitude - 0.0015, Type = PinType.SavedPin }
+                };
+
+                foreach (var place in nearbyPlaces)
+                {
+                    var pin = new Pin
+                    {
+                        Label = place.Name,
+                        Location = new Location(place.Lat, place.Lng),
+                        Type = place.Type
+                    };
+                    
+                    NativeMap.Pins.Add(pin);
+                    _nearbyPins.Add(pin);
+                }
+
+                // Show all pins on map
+                if (_nearbyPins.Count > 0)
+                {
+                    var firstPin = _nearbyPins[0];
+                    NativeMap.MoveToRegion(MapSpan.FromCenterAndRadius(
+                        firstPin.Location, Distance.FromKilometers(1)));
+                }
+
+                await DisplayAlert("Nearby Places", $"Found {_nearbyPins.Count} emergency-related places near you.", "OK");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnNearbyPlacesClicked: {ex.Message}");
+            }
+        }
+
+        private async void OnOpenExternalClicked(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (_currentLocation != null)
+                {
+                    var url = $"https://www.google.com/maps/search/?api=1&query={_currentLocation.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)},{_currentLocation.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                    await Launcher.Default.OpenAsync(url);
+                }
+                else
+                {
+                    await Launcher.Default.OpenAsync("https://maps.google.com");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnOpenExternalClicked: {ex.Message}");
+            }
+        }
+
+        protected override void OnDisappearing()
+        {
+            base.OnDisappearing();
+            
+            try
+            {
+                // Stop location tracking
+                _locationCts?.Cancel();
+                _locationCts?.Dispose();
+                _locationCts = null;
+                // Unsubscribe from MapClicked to avoid callbacks after the page is gone
+                try
+                {
+                    MainThread.BeginInvokeOnMainThread(() => NativeMap.MapClicked -= OnMapClicked);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[MapPage WARN] Could not unsubscribe MapClicked: {ex.Message}");
+                }
+                
+                Debug.WriteLine("[MapPage] Location tracking stopped");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MapPage ERROR] OnDisappearing: {ex.Message}");
+            }
+        }
+    }
+}

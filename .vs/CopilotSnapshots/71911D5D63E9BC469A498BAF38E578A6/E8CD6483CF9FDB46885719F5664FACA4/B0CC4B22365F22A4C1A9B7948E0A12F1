@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.ReportIncidentPage"
+             Title="Report Incident">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Header -->
+        <Grid Grid.Row="0" HeightRequest="60" BackgroundColor="#FF6B6B" Padding="10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" x:Name="BackButton" Text="←" BackgroundColor="Transparent" TextColor="White" FontSize="20" Clicked="OnBackClicked"/>
+                <Label Grid.Column="1" Text="Report Incident" TextColor="White" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+        <!-- Main Content -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="15">
+                
+                <!-- Incident Type -->
+                <Label Text="Incident Type" FontSize="16" FontAttributes="Bold"/>
+                <Picker x:Name="IncidentTypePicker" Title="Select incident type"/>
+
+            
+
+                <!-- Location -->
+                <Label Text="Location" FontSize="16" FontAttributes="Bold"/>
+                <Editor x:Name="LocationEditor" Placeholder="Enter incident location" HeightRequest="80" BackgroundColor="#F5F5F5"/>
+                <Button Text="Use Current Location" BackgroundColor="#2196F3" TextColor="White" Clicked="OnUseCurrentLocation"/>
+
+
+               
+                <!-- Media -->
+                <Label Text="Attach Media (Optional)" FontSize="16" FontAttributes="Bold" Margin="0,10,0,0"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Grid.Column="0" Text="📷 Take Photo" BackgroundColor="#4CAF50" TextColor="White" Clicked="OnTakePhoto"/>
+                    <Button Grid.Column="1" Text="🎥 Take Video" BackgroundColor="#2196F3" TextColor="White" Clicked="OnTakeVideo"/>
+                </Grid>
+
+                <!-- Media Preview -->
+                <Frame x:Name="MediaPreviewFrame" BackgroundColor="#F5F5F5" CornerRadius="10" Padding="10" IsVisible="False">
+                    <CollectionView x:Name="MediaContainer" ItemsLayout="HorizontalList" HorizontalScrollBarVisibility="Always"/>
+                </Frame>
+
+                <Label Text="No media attached" x:Name="NoMediaLabel" TextColor="#999" FontSize="12" HorizontalOptions="Center"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Submit Button -->
+        <Button Grid.Row="2" x:Name="SubmitButton" Text="Submit Report" BackgroundColor="#FF6B6B" TextColor="White" FontSize="16" FontAttributes="Bold" Margin="20" Clicked="OnSubmitClicked"/>
+
+    </Grid>
+
+</ContentPage>

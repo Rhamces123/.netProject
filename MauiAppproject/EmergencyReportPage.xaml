@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MauiAppproject.Controls"
+             x:Class="MauiAppproject.EmergencyReportPage"
+             Title="Report Emergency"
+             BackgroundColor="#F5F5F5">
+    
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            
+            <!-- Header -->
+            <Label Text="Report Emergency" 
+                   FontSize="24" 
+                   FontAttributes="Bold" 
+                   HorizontalOptions="Center"
+                   TextColor="#333"/>
+            
+            <!-- Emergency Type Selection -->
+            <Frame BackgroundColor="White" CornerRadius="12" Padding="20" HasShadow="True">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Emergency Type" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    <controls:CustomPicker x:Name="EmergencyTypePicker" Placeholder="Select emergency type"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Specific Incident Selection -->
+            <Frame BackgroundColor="White" CornerRadius="12" Padding="20" HasShadow="True" x:Name="IncidentFrame" IsVisible="False">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Specific Incident" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    <controls:CustomPicker x:Name="IncidentTypePicker" Placeholder="Select incident type"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Severity Selection -->
+            <Frame BackgroundColor="White" CornerRadius="12" Padding="20" HasShadow="True" x:Name="SeverityFrame" IsVisible="False">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Severity Level" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    <controls:CustomPicker x:Name="SeverityPicker" Placeholder="Select severity"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Description -->
+            <Frame BackgroundColor="White" CornerRadius="12" Padding="20" HasShadow="True" x:Name="DescriptionFrame" IsVisible="False">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Description" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    <Editor x:Name="DescriptionEditor" 
+                            Placeholder="Please describe the emergency situation..."
+                            HeightRequest="100"
+                            AutoSize="TextChanges"
+                            TextColor="#333"
+                            BackgroundColor="#F9F9F9"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Report Button -->
+            <Button x:Name="ReportButton"
+                    Text="Submit Report"
+                    BackgroundColor="#FF6B6B"
+                    TextColor="White"
+                    CornerRadius="12"
+                    HeightRequest="50"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    IsVisible="False"
+                    Clicked="OnReportClicked"/>
+
+            <!-- Cancel Button -->
+            <Button x:Name="CancelButton"
+                    Text="Cancel"
+                    BackgroundColor="Transparent"
+                    TextColor="#666"
+                    CornerRadius="12"
+                    HeightRequest="50"
+                    FontSize="16"
+                    BorderColor="#E0E0E0"
+                    BorderWidth="1"
+                    Clicked="OnCancelClicked"/>
+            
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

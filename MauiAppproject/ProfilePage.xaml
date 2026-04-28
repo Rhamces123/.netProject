@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.ProfilePage"
+             BackgroundColor="#F3F4F6"
+             NavigationPage.HasBackButton="True"
+             Title="Profile">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Header Card -->
+            <Frame BackgroundColor="White" CornerRadius="20" Padding="24" HasShadow="True">
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="12">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto">
+                        <Image x:Name="ProfileImage"
+                               Grid.Row="0" Grid.Column="5"
+                               Source="profile_placeholder.png"
+                               WidthRequest="100"
+                               HeightRequest="100"
+                               Aspect="AspectFill"
+                               BackgroundColor="#E0E0E0"
+                               HorizontalOptions="Center">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnProfileImageTapped"/>
+                            </Image.GestureRecognizers>
+                        </Image>
+                        <Button x:Name="DeleteImageBtn"
+                                Grid.Row="1" Grid.Column="0"
+                                Text="🗑️"
+                                FontSize="20"
+                                BackgroundColor="Transparent"
+                                TextColor="#F44336"
+                                BorderColor="#F44336"
+                                BorderWidth="1"
+                                CornerRadius="50"
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                Padding="0"
+                                Margin="5,0,5,0"
+                                VerticalOptions="Start"
+                                Clicked="OnDeleteImageClicked"
+                                IsVisible="False"/>
+                    </Grid>
+                    <Label x:Name="FullNameLabel"
+                           Text="Loading..."
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#333"
+                           HorizontalOptions="Center"/>
+                    <Label x:Name="EmailLabel"
+                           Text="Loading..."
+                           FontSize="14"
+                           TextColor="#666"
+                           HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Account Details -->
+            <Frame BackgroundColor="White" CornerRadius="16" Padding="20" HasShadow="True">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="Account Details" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+
+                    <Grid ColumnDefinitions="Auto,*" RowSpacing="12">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Full Name" FontSize="14" TextColor="#666" VerticalOptions="Center"/>
+                        <Entry Grid.Row="0" Grid.Column="1" x:Name="FullNameEntry" Placeholder="Full name" TextColor="#333" BackgroundColor="#F9F9F9" HeightRequest="44"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Text="Email" FontSize="14" TextColor="#666" VerticalOptions="Center"/>
+                        <Entry Grid.Row="1" Grid.Column="1" x:Name="EmailEntry" Placeholder="Email" Keyboard="Email" TextColor="#333" BackgroundColor="#F9F9F9" HeightRequest="44"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Text="Phone" FontSize="14" TextColor="#666" VerticalOptions="Center"/>
+                        <Entry Grid.Row="2" Grid.Column="0" x:Name="PhoneEntry" Placeholder="Phone number" Keyboard="Telephone" TextColor="#333" BackgroundColor="#F9F9F9" HeightRequest="44"/>
+                    </Grid>
+
+                    <Button x:Name="SaveBtn"
+                            Text="Save Changes"
+                            BackgroundColor="#FF9800"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            Clicked="OnSaveClicked"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Activity Stats -->
+            <Frame BackgroundColor="White" CornerRadius="16" Padding="20" HasShadow="True">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Your Activity" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Frame Grid.Column="0" BackgroundColor="#E3F2FD" Padding="12" CornerRadius="8">
+                            <VerticalStackLayout HorizontalOptions="Center">
+                                <Label x:Name="ReportsCountLabel" Text="0" FontSize="20" FontAttributes="Bold" TextColor="#1976D2" HorizontalOptions="Center"/>
+                                <Label Text="Reports" FontSize="12" TextColor="#666" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                        <Frame Grid.Column="1" BackgroundColor="#E8F5E9" Padding="12" CornerRadius="8">
+                            <VerticalStackLayout HorizontalOptions="Center">
+                                <Label x:Name="MemberSinceLabel" Text="—" FontSize="20" FontAttributes="Bold" TextColor="#4CAF50" HorizontalOptions="Center"/>
+                                <Label Text="Member Since" FontSize="12" TextColor="#666" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Emergency Settings -->
+            <Frame BackgroundColor="White" CornerRadius="16" Padding="20" HasShadow="True">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Emergency Settings" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Frame Grid.Column="0" BackgroundColor="#FFF3E0" Padding="12" CornerRadius="8">
+                            <VerticalStackLayout HorizontalOptions="Center">
+                                <Label Text="🚨" FontSize="20" HorizontalOptions="Center"/>
+                                <Label Text="Alerts" FontSize="12" TextColor="#666" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                        <Frame Grid.Column="1" BackgroundColor="#FCE4EC" Padding="12" CornerRadius="8">
+                            <VerticalStackLayout HorizontalOptions="Center">
+                                <Label Text="📍" FontSize="20" HorizontalOptions="Center"/>
+                                <Label Text="Location" FontSize="12" TextColor="#666" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </Grid>
+                    
+                    <Button x:Name="EmergencySettingsBtn"
+                            Text="Configure Emergency Settings"
+                            BackgroundColor="#FF9800"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            Clicked="OnEmergencySettingsClicked"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Actions -->
+            <Frame BackgroundColor="White" CornerRadius="16" Padding="20" HasShadow="True">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Actions" FontSize="16" FontAttributes="Bold" TextColor="#333"/>
+                    <Button x:Name="LogoutBtn"
+                            Text="Logout"
+                            BackgroundColor="#F44336"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            Clicked="OnLogoutClicked"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Message -->
+            <Label x:Name="MessageLabel"
+                   Text=""
+                   TextColor="#D32F2F"
+                   FontSize="12"
+                   HorizontalOptions="Center"
+                   Margin="0,8,0,0"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

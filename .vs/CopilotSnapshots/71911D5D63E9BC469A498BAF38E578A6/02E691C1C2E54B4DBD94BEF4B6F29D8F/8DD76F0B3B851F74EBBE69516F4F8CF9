@@ -1,0 +1,121 @@
+﻿using MauiAppproject.Models;
+using System.Collections.ObjectModel;
+using System.Text.Json;
+using System.Diagnostics;
+
+namespace MauiAppproject.Services
+{
+    public class ReportService
+    {
+        private const string ReportsKey = "submitted_reports";
+        private static ReportService _instance;
+        private ObservableCollection<IncidentReport> _reports;
+
+        public static ReportService Instance => _instance ??= new ReportService();
+
+        private ReportService()
+        {
+            _reports = new ObservableCollection<IncidentReport>();
+            LoadReportsFromPreferences();
+        }
+
+        public ObservableCollection<IncidentReport> GetAllReports()
+        {
+            return _reports;
+        }
+
+        public void AddReport(IncidentReport report)
+        {
+            if (report.Id == 0)
+            {
+                report.Id = GetNextId();
+            }
+
+            if (string.IsNullOrEmpty(report.ReferenceNumber))
+            {
+                report.ReferenceNumber = $"INC-{report.Id:D3}";
+            }
+
+            if (report.SubmittedAt == DateTime.MinValue)
+            {
+                report.SubmittedAt = DateTime.Now;
+            }
+
+            _reports.Insert(0, report); // Add to the beginning
+            SaveReportsToPreferences();
+        }
+
+        public IncidentReport GetReportById(int id)
+        {
+            return _reports.FirstOrDefault(r => r.Id == id);
+        }
+
+        public void UpdateReport(IncidentReport report)
+        {
+            var existingReport = GetReportById(report.Id);
+            if (existingReport != null)
+            {
+                var index = _reports.IndexOf(existingReport);
+                _reports[index] = report;
+                SaveReportsToPreferences();
+            }
+        }
+
+        public void DeleteReport(int id)
+        {
+            var report = GetReportById(id);
+            if (report != null)
+            {
+                _reports.Remove(report);
+                SaveReportsToPreferences();
+            }
+        }
+
+        public void ClearAllReports()
+        {
+            _reports.Clear();
+            SaveReportsToPreferences();
+        }
+
+        private int GetNextId()
+        {
+            return _reports.Count > 0 ? _reports.Max(r => r.Id) + 1 : 1;
+        }
+
+        private void SaveReportsToPreferences()
+        {
+            try
+            {
+                var json = JsonSerializer.Serialize(_reports.ToList());
+                Preferences.Default.Set(ReportsKey, json);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Error saving reports: {ex.Message}");
+            }
+        }
+
+        private void LoadReportsFromPreferences()
+        {
+            try
+            {
+                if (Preferences.Default.ContainsKey(ReportsKey))
+                {
+                    var json = Preferences.Default.Get(ReportsKey, string.Empty);
+                    if (!string.IsNullOrEmpty(json))
+                    {
+                        var reports = JsonSerializer.Deserialize<List<IncidentReport>>(json);
+                        if (reports != null)
+                        {
+                            _reports = new ObservableCollection<IncidentReport>(reports);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Error loading reports: {ex.Message}");
+            }
+        }
+    }
+}

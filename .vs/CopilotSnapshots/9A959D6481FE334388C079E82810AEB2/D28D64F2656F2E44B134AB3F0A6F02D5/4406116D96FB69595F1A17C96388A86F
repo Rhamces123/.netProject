@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.MainPage">
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Main Content -->
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="20" Spacing="20">
+                
+                <!-- Header Section with Gradient Background -->
+                <Grid HeightRequest="200" BackgroundColor="Transparent">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF6B6B" Offset="0"/>
+                            <GradientStop Color="#FF8E53" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <Grid Padding="20" RowDefinitions="Auto,Auto,Auto">
+                        <!-- Profile and Welcome Row -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                <Label Text="Welcome back," TextColor="White" FontSize="14"/>
+                                <Label Text="Rhamces C. Pecidas" TextColor="White" FontSize="18" FontAttributes="Bold"/>
+                            </VerticalStackLayout>
+                            <Ellipse Grid.Column="1" WidthRequest="40" HeightRequest="40" Fill="White">
+                                <Ellipse.Stroke>
+                                    <SolidColorBrush Color="White"/>
+                                </Ellipse.Stroke>
+                            </Ellipse>
+                        </Grid>
+                        
+                        <!-- Emergency Status -->
+                        <Frame Grid.Row="1" BackgroundColor="White" CornerRadius="10" Padding="15" Margin="0,10,0,0">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Emergency Status: All Clear" TextColor="#4CAF50" FontSize="14" FontAttributes="Bold"/>
+                                <Label Text="Last updated: Just now" TextColor="#666" FontSize="12"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </Grid>
+                </Grid>
+
+                <!-- Quick Actions Section -->
+                <Label Text="Quick Actions" FontSize="20" FontAttributes="Bold" Margin="0,10,0,15"/>
+                
+                <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="15" RowSpacing="15">
+                    <!-- Report Incident -->
+                    <Frame Grid.Row="0" Grid.Column="0" BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Grid WidthRequest="50" HeightRequest="50" BackgroundColor="#FF6B6B" CornerRadius="25">
+                                <Label Text="!" TextColor="White" FontSize="24" FontAttributes="Bold" 
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Grid>
+                            <Label Text="Report Incident" FontSize="12" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <!-- Alerts -->
+                    <Frame Grid.Row="0" Grid.Column="1" BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Grid WidthRequest="50" HeightRequest="50" BackgroundColor="#FF8E53" CornerRadius="25">
+                                <Label Text="🔔" TextColor="White" FontSize="20" 
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Grid>
+                            <Label Text="Alerts" FontSize="12" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <!-- Emergency Hotline -->
+                    <Frame Grid.Row="1" Grid.Column="0" BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Grid WidthRequest="50" HeightRequest="50" BackgroundColor="#FF6B6B" CornerRadius="25">
+                                <Label Text="📞" TextColor="White" FontSize="20" 
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Grid>
+                            <Label Text="Emergency Hotline" FontSize="12" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <!-- Response Tracker -->
+                    <Frame Grid.Row="1" Grid.Column="1" BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                            <Ellipse WidthRequest="50" HeightRequest="50" Fill="#FF8E53">
+                                <Label Text="📡" TextColor="White" FontSize="20" 
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Ellipse>
+                            <Label Text="Response Tracker" FontSize="12" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                </Grid>
+
+                <!-- Recent Alerts Section -->
+                <Label Text="Recent Alerts" FontSize="20" FontAttributes="Bold" Margin="0,20,0,15"/>
+                
+                <!-- Alert items would go here -->
+                <Frame BackgroundColor="White" CornerRadius="10" Padding="15" HasShadow="True">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="No recent alerts" TextColor="#666" FontSize="14" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom Navigation -->
+        <Grid Grid.Row="1" HeightRequest="60" BackgroundColor="White">
+            <Grid ColumnDefinitions="*,*,*,*,*">
+                <Button Grid.Column="0" Text="🏠" BackgroundColor="Transparent" TextColor="#FF6B6B" FontSize="20"/>
+                <Button Grid.Column="1" Text="📝" BackgroundColor="Transparent" TextColor="#666" FontSize="20"/>
+                <Button Grid.Column="2" Text="📍" BackgroundColor="Transparent" TextColor="#666" FontSize="20"/>
+                <Button Grid.Column="3" Text="🔔" BackgroundColor="Transparent" TextColor="#666" FontSize="20"/>
+                <Button Grid.Column="4" Text="👤" BackgroundColor="Transparent" TextColor="#666" FontSize="20"/>
+            </Grid>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

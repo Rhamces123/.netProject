@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.HistoryPage"
+             Title="My Reports">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Header -->
+        <Grid Grid.Row="0" HeightRequest="60" BackgroundColor="#FF6B6B" Padding="10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" x:Name="BackButton" Text="←" BackgroundColor="Transparent" TextColor="White" FontSize="20" Clicked="OnBackClicked"/>
+                <Label Grid.Column="1" Text="My Reports" TextColor="White" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"/>
+                <Label Grid.Column="2" x:Name="ReportCountBadge" Text="0" TextColor="White" FontSize="14" VerticalOptions="Center" HorizontalOptions="End" Margin="0,0,10,0"/>
+            </Grid>
+        </Grid>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <!-- Reports List -->
+            <CollectionView x:Name="ReportsCollection" Margin="0" SelectionMode="Single" SelectionChangedCommand="{Binding}" SelectionChangedCommandParameter="{Binding .}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame CornerRadius="10" Padding="15" Margin="15,5" HasShadow="True" BorderColor="#E0E0E0">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="8" ColumnSpacing="12">
+                                <!-- Icon and Type -->
+                                <Label Grid.Row="0" Grid.Column="0" Text="{Binding IconEmoji}" FontSize="24" VerticalOptions="Center"/>
+                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding IncidentType}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center"/>
+                                
+                                <!-- Status Badge -->
+                                <Frame Grid.Row="0" Grid.Column="2" CornerRadius="15" Padding="8,4" HasShadow="False" BorderColor="Transparent">
+                                    <Frame.BackgroundColor>
+                                        <MultiBinding StringFormat="{0}">
+                                            <Binding Path="Status"/>
+                                        </MultiBinding>
+                                    </Frame.BackgroundColor>
+                                    <Label Text="{Binding Status}" TextColor="White" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Frame>
+
+                                <!-- Location -->
+                                <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Location, StringFormat='📍 {0}'}" TextColor="#666" FontSize="14"/>
+
+                                <!-- Date and Reference -->
+                                <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding SubmittedAt, StringFormat='Submitted: {0:MMM dd, yyyy HH:mm}'}" TextColor="#999" FontSize="12"/>
+                                <Label Grid.Row="2" Grid.Column="2" Text="{Binding ReferenceNumber, StringFormat='#{0}'}" TextColor="#2196F3" FontSize="12" FontAttributes="Bold" HorizontalOptions="End"/>
+
+                                <!-- Media Count -->
+                                <Label Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding MediaCount, StringFormat='📎 {0} media attachment(s)'}" TextColor="#999" FontSize="11"/>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Empty State -->
+            <VerticalStackLayout x:Name="EmptyStateLayout" Spacing="15" Padding="20" VerticalOptions="Center" HorizontalOptions="Center" IsVisible="False">
+                <Label Text="📋" FontSize="60" HorizontalOptions="Center"/>
+                <Label Text="No Reports Yet" FontSize="18" FontAttributes="Bold" TextColor="#333" HorizontalOptions="Center"/>
+                <Label Text="Submit your first incident report to track it here." TextColor="#666" FontSize="14" HorizontalOptions="Center" TextAlignment="Center"/>
+                <Button x:Name="NewReportButton" Text="Submit New Report" BackgroundColor="#FF6B6B" TextColor="White" FontSize="14" Margin="0,10,0,0" Clicked="OnNewReportClicked" HorizontalOptions="Center" WidthRequest="200"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="15" HeightRequest="70">
+            <Button Grid.Column="0" Text="🔄 Refresh" BackgroundColor="#2196F3" TextColor="White" FontSize="14" Clicked="OnRefreshClicked"/>
+            <Button Grid.Column="1" Text="➕ New Report" BackgroundColor="#FF6B6B" TextColor="White" FontSize="14" Clicked="OnNewReportClicked"/>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

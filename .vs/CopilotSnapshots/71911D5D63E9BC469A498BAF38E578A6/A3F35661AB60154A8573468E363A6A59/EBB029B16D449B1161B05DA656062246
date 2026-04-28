@@ -1,0 +1,260 @@
+﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.ApplicationModel.Communication;
+using Microsoft.Maui.Controls.Maps;
+using Microsoft.Maui.Devices.Sensors;
+using System.Collections.ObjectModel;
+
+namespace MauiAppproject
+{
+    public partial class ReportIncidentPage : ContentPage
+    {
+        private string selectedSeverity = "Medium";
+        private ObservableCollection<string> attachedMedia = new ObservableCollection<string>();
+
+        public ReportIncidentPage()
+        {
+            InitializeComponent();
+        }
+
+        private async void OnBackClicked(object sender, EventArgs e)
+        {
+            await Navigation.PopAsync();
+        }
+
+        private async void OnSubmitClicked(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(IncidentTypePicker.SelectedItem?.ToString()))
+            {
+                await DisplayAlert("Error", "Please select an incident type", "OK");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(LocationEditor.Text))
+            {
+                await DisplayAlert("Error", "Please enter the incident location", "OK");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(DescriptionEditor.Text))
+            {
+                await DisplayAlert("Error", "Please provide a description of the incident", "OK");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(NameEntry.Text))
+            {
+                await DisplayAlert("Error", "Please enter your name", "OK");
+                return;
+            }
+
+            // Create incident report
+            var incidentReport = new
+            {
+                Type = IncidentTypePicker.SelectedItem.ToString(),
+                Severity = selectedSeverity,
+                Location = LocationEditor.Text,
+                Description = DescriptionEditor.Text,
+                ReporterName = NameEntry.Text,
+                ReporterPhone = PhoneEntry.Text,
+                ReporterEmail = EmailEntry.Text,
+                EmergencyContactName = EmergencyNameEntry.Text,
+                EmergencyContactPhone = EmergencyPhoneEntry.Text,
+                Timestamp = DateTime.Now,
+                MediaFiles = attachedMedia.ToList()
+            };
+
+            // Show confirmation
+            await DisplayAlert("Report Submitted", 
+                $"Your incident report has been submitted successfully.\n\n" +
+                $"Type: {incidentReport.Type}\n" +
+                $"Severity: {incidentReport.Severity}\n" +
+                $"Location: {incidentReport.Location}\n" +
+                $"Reference: #{DateTime.Now:yyyyMMddHHmmss}", "OK");
+
+            // Navigate back to main page
+            await Navigation.PopAsync();
+        }
+
+        private void OnSeverityLow(object sender, EventArgs e)
+        {
+            selectedSeverity = "Low";
+            UpdateSeverityButtons();
+        }
+
+        private void OnSeverityMedium(object sender, EventArgs e)
+        {
+            selectedSeverity = "Medium";
+            UpdateSeverityButtons();
+        }
+
+        private void OnSeverityHigh(object sender, EventArgs e)
+        {
+            selectedSeverity = "High";
+            UpdateSeverityButtons();
+        }
+
+        private void UpdateSeverityButtons()
+        {
+            // Reset all buttons
+            var parent = (sender as Button)?.Parent as Grid;
+            if (parent != null)
+            {
+                foreach (var child in parent.Children)
+                {
+                    if (child is Button btn)
+                    {
+                        btn.BackgroundColor = btn.Text switch
+                        {
+                            "Low" => Color.FromArgb("#4CAF50"),
+                            "Medium" => Color.FromArgb("#FF9800"),
+                            "High" => Color.FromArgb("#F44336"),
+                            _ => Color.FromArgb("#E0E0E0")
+                        };
+                    }
+                }
+            }
+
+            // Highlight selected
+            (sender as Button)!.BackgroundColor = Color.FromArgb("#2196F3");
+        }
+
+        private async void OnUseCurrentLocation(object sender, EventArgs e)
+        {
+            try
+            {
+                var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+                if (status != PermissionStatus.Granted)
+                {
+                    status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                }
+
+                if (status == PermissionStatus.Granted)
+                {
+                    var location = await Geolocation.Default.GetLocationAsync();
+                    if (location != null)
+                    {
+                        LocationEditor.Text = $"Lat: {location.Latitude:F6}, Long: {location.Longitude:F6}";
+                        
+                        // Try to get address (would require geocoding service)
+                        LocationEditor.Text += "\nGetting address...";
+                        
+                        await DisplayAlert("Location Retrieved", 
+                            $"Current location: {location.Latitude:F6}, {location.Longitude:F6}", "OK");
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Permission Denied", "Location permission is required to use current location", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", "Unable to get location: " + ex.Message, "OK");
+            }
+        }
+
+        private async void OnTakePhoto(object sender, EventArgs e)
+        {
+            try
+            {
+                var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+                if (status != PermissionStatus.Granted)
+                {
+                    status = await Permissions.RequestAsync<Permissions.Camera>();
+                }
+
+                if (status == PermissionStatus.Granted)
+                {
+                    var photo = await MediaPicker.Default.CapturePhotoAsync();
+                    if (photo != null)
+                    {
+                        attachedMedia.Add(photo.FullPath);
+                        AddMediaToPreview(photo.FullPath, "photo");
+                        await DisplayAlert("Success", "Photo captured successfully", "OK");
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Permission Denied", "Camera permission is required to take photos", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", "Unable to take photo: " + ex.Message, "OK");
+            }
+        }
+
+        private async void OnTakeVideo(object sender, EventArgs e)
+        {
+            try
+            {
+                var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+                if (status != PermissionStatus.Granted)
+                {
+                    status = await Permissions.RequestAsync<Permissions.Camera>();
+                }
+
+                if (status == PermissionStatus.Granted)
+                {
+                    var video = await MediaPicker.Default.CaptureVideoAsync();
+                    if (video != null)
+                    {
+                        attachedMedia.Add(video.FullPath);
+                        AddMediaToPreview(video.FullPath, "video");
+                        await DisplayAlert("Success", "Video captured successfully", "OK");
+                    }
+                }
+                else
+                {
+                    await DisplayAlert("Permission Denied", "Camera permission is required to take videos", "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", "Unable to take video: " + ex.Message, "OK");
+            }
+        }
+
+        private void AddMediaToPreview(string filePath, string mediaType)
+        {
+            MediaPreviewFrame.IsVisible = true;
+            
+            var mediaFrame = new Frame
+            {
+                WidthRequest = 80,
+                HeightRequest = 80,
+                CornerRadius = 10,
+                Padding = 5,
+                BackgroundColor = "#F5F5F5"
+            };
+
+            var stackLayout = new VerticalStackLayout
+            {
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                Spacing = 5
+            };
+
+            var icon = new Label
+            {
+                Text = mediaType == "photo" ? "ðŸ“·" : "ðŸ“¹",
+                FontSize = 24,
+                HorizontalOptions = LayoutOptions.Center
+            };
+
+            var label = new Label
+            {
+                Text = mediaType == "photo" ? "Photo" : "Video",
+                FontSize = 10,
+                HorizontalOptions = LayoutOptions.Center
+            };
+
+            stackLayout.Children.Add(icon);
+            stackLayout.Children.Add(label);
+            mediaFrame.Content = stackLayout;
+            
+            MediaContainer.Children.Add(mediaFrame);
+        }
+    }
+}

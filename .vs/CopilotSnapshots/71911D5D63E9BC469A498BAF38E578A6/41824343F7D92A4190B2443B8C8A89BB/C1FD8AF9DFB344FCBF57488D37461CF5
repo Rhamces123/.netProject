@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:MauiAppproject"
+             x:Class="MauiAppproject.HistoryPage"
+             Title="My Reports"
+             BackgroundColor="#F9F9F9">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Header -->
+        <Grid Grid.Row="0" HeightRequest="70" BackgroundColor="#FF6B6B" Padding="15">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" x:Name="BackButton" Text="←" BackgroundColor="Transparent" TextColor="White" FontSize="24" Clicked="OnBackClicked" WidthRequest="50"/>
+                <VerticalStackLayout Grid.Column="1" Padding="10,0" VerticalOptions="Center">
+                    <Label Text="My Reports" TextColor="White" FontSize="20" FontAttributes="Bold"/>
+                    <Label x:Name="ReportCountBadge" Text="0 reports submitted" TextColor="White" FontSize="12" Opacity="0.9"/>
+                </VerticalStackLayout>
+            </Grid>
+        </Grid>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" BackgroundColor="#F9F9F9">
+            <!-- ScrollView wrapping CollectionView -->
+            <ScrollView Padding="10">
+                <!-- Reports List -->
+                <CollectionView x:Name="ReportsCollection">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="12"/>
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Report Card - Tappable -->
+                            <Frame BorderColor="#E0E0E0" CornerRadius="12" Padding="0" Margin="0" HasShadow="True">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type local:HistoryPage}}, Path=ReportTappedCommand}" CommandParameter="{Binding .}"/>
+                                </Frame.GestureRecognizers>
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="60,*" RowSpacing="8" Padding="12">
+
+                                    <!-- Icon in top-left -->
+                                    <Label Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" 
+                                           Text="{Binding IconEmoji}" 
+                                           FontSize="40" 
+                                           VerticalOptions="Center" 
+                                           HorizontalOptions="Center"/>
+
+                                    <!-- Type and Status in top-right -->
+                                    <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto" Padding="5,0">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding IncidentType}" 
+                                               FontSize="16" 
+                                               FontAttributes="Bold" 
+                                               TextColor="#333"
+                                               VerticalOptions="Center"/>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Status}" 
+                                               FontSize="11" 
+                                               FontAttributes="Bold"
+                                               TextColor="White"
+                                               Padding="8,4"
+                                               VerticalOptions="Center"
+                                               HorizontalOptions="End">
+                                            <Label.Background>
+                                                <SolidColorBrush Color="#FF8E53"/>
+                                            </Label.Background>
+                                        </Label>
+                                    </Grid>
+
+                                    <!-- Location -->
+                                    <Label Grid.Row="1" Grid.Column="1"
+                                           Text="{Binding Location, StringFormat='📍 {0}'}" 
+                                           FontSize="13" 
+                                           TextColor="#666"
+                                           LineBreakMode="TailTruncation"
+                                           Padding="5,0"/>
+
+                                    <!-- Date and Reference -->
+                                    <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Padding="5,0">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding SubmittedAt, StringFormat='📅 {0:MMM dd, yyyy}'}" 
+                                               FontSize="11" 
+                                               TextColor="#999"
+                                               VerticalOptions="Center"/>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding ReferenceNumber, StringFormat='Ref: {0}'}" 
+                                               FontSize="11" 
+                                               TextColor="#2196F3"
+                                               FontAttributes="Bold"
+                                               VerticalOptions="Center"/>
+                                    </Grid>
+
+                                    <!-- Media Count -->
+                                    <Label Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                           Text="{Binding MediaCount, StringFormat='📎 {0} media files'}" 
+                                           FontSize="10" 
+                                           TextColor="#999"
+                                           Padding="5,0"/>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+
+            <!-- Empty State -->
+            <VerticalStackLayout x:Name="EmptyStateLayout" 
+                                 Spacing="15" 
+                                 Padding="20" 
+                                 VerticalOptions="Center" 
+                                 HorizontalOptions="Center"
+                                 IsVisible="False">
+                <Label Text="📋" FontSize="60" HorizontalOptions="Center"/>
+                <Label Text="No Reports Yet" FontSize="18" FontAttributes="Bold" TextColor="#333" HorizontalOptions="Center"/>
+                <Label Text="Submit your first incident report to track it here." TextColor="#666" FontSize="14" HorizontalOptions="Center" TextAlignment="Center"/>
+                <Button x:Name="NewReportButton" 
+                        Text="Submit Report Now" 
+                        BackgroundColor="#FF6B6B" 
+                        TextColor="White" 
+                        FontSize="14" 
+                        Padding="20,10"
+                        Margin="0,10,0,0" 
+                        Clicked="OnNewReportClicked" 
+                        HorizontalOptions="Center" 
+                        CornerRadius="25"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Action Buttons Footer -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8" Padding="10" HeightRequest="70" BackgroundColor="White">
+            <Button Grid.Column="0" 
+                    Text="🔄 Refresh" 
+                    BackgroundColor="#2196F3" 
+                    TextColor="White" 
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    Clicked="OnRefreshClicked"/>
+            <Button Grid.Column="1" 
+                    Text="➕ New Report" 
+                    BackgroundColor="#FF6B6B" 
+                    TextColor="White" 
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    Clicked="OnNewReportClicked"/>
+            <Button Grid.Column="2" 
+                    Text="🧪 Test Data" 
+                    BackgroundColor="#9C27B0" 
+                    TextColor="White" 
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    Clicked="OnTestDataClicked"/>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

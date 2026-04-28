@@ -1,0 +1,124 @@
+﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.ApplicationModel.Communication;
+
+namespace MauiAppproject
+{
+    public partial class MainPage : ContentPage
+    {
+        public MainPage()
+        {
+            InitializeComponent();
+        }
+
+        private async void OnProfileImageTapped(object? sender, TappedEventArgs e)
+        {
+            try
+            {
+                var result = await FilePicker.PickAsync(new PickOptions
+                {
+                    PickerTitle = "Select Profile Picture",
+                    FileTypes = FilePickerFileType.Images
+                });
+
+                if (result != null)
+                {
+                    var stream = await result.OpenReadAsync();
+                    ProfileImage.Source = ImageSource.FromStream(() => stream);
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", "Unable to select image: " + ex.Message, "OK");
+            }
+        }
+
+        // Quick Actions Functions
+        private async void OnReportIncidentTapped(object? sender, TappedEventArgs e)
+        {
+            await Navigation.PushAsync(new ReportIncidentPage());
+        }
+
+        private async void OnAlertsTapped(object? sender, TappedEventArgs e)
+        {
+            await Navigation.PushAsync(new AlertsPage());
+        }
+
+        private async void OnEmergencyHotlineTapped(object? sender, TappedEventArgs e)
+        {
+            bool result = await DisplayAlert("Emergency Hotline", "Call emergency hotline 911?", "Call", "Cancel");
+            if (result)
+            {
+                try
+                {
+                    if (PhoneDialer.Default.IsSupported)
+                    {
+                        PhoneDialer.Default.Open("911");
+                    }
+                    else
+                    {
+                        await DisplayAlert("Error", "Phone dialer not supported on this device", "OK");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    await DisplayAlert("Error", "Unable to make call: " + ex.Message, "OK");
+                }
+            }
+        }
+
+        private async void OnResponseTrackerTapped(object? sender, TappedEventArgs e)
+        {
+            await DisplayAlert("Response Tracker", "Loading emergency response tracking...", "OK");
+            // TODO: Navigate to response tracker page
+        }
+
+        // Bottom Navigation Functions
+        private void OnHomeClicked(object? sender, EventArgs e)
+        {
+            ResetNavigationColors();
+            HomeBtn.TextColor = Color.FromArgb("#FF6B6B");
+            // Already on home page
+        }
+
+        private async void OnReportClicked(object? sender, EventArgs e)
+        {
+            ResetNavigationColors();
+            ReportBtn.TextColor = Color.FromArgb("#FF6B6B");
+            await Navigation.PushAsync(new HistoryPage());
+        }
+
+        private async void OnTrackerClicked(object? sender, EventArgs e)
+        {
+            ResetNavigationColors();
+            TrackerBtn.TextColor = Color.FromArgb("#FF6B6B");
+            await DisplayAlert("Tracker", "Navigating to tracker section...", "OK");
+            // TODO: Navigate to tracker page
+        }
+
+        private async void OnAlertsNavClicked(object? sender, EventArgs e)
+        {
+            ResetNavigationColors();
+            AlertsBtn.TextColor = Color.FromArgb("#FF6B6B");
+            await Navigation.PushAsync(new AlertsPage());
+        }
+
+        private async void OnProfileClicked(object? sender, EventArgs e)
+        {
+            ResetNavigationColors();
+            ProfileBtn.TextColor = Color.FromArgb("#FF6B6B");
+            await DisplayAlert("Profile", "Opening user profile...", "OK");
+            // TODO: Navigate to profile page
+        }
+
+        // Helper function to reset navigation button colors
+        private void ResetNavigationColors()
+        {
+            HomeBtn.TextColor = Color.FromArgb("#666");
+            ReportBtn.TextColor = Color.FromArgb("#666");
+            TrackerBtn.TextColor = Color.FromArgb("#666");
+            AlertsBtn.TextColor = Color.FromArgb("#666");
+            ProfileBtn.TextColor = Color.FromArgb("#666");
+        }
+    }
+}

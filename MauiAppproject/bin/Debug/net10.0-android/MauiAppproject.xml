@@ -1,0 +1,158 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MauiAppproject</name>
+    </assembly>
+    <members>
+        <member name="T:MauiAppproject.Examples.EmailServiceExample">
+            <summary>
+            Example of how to use EmailService from ForgotPasswordPage button click
+            </summary>
+        </member>
+        <member name="M:MauiAppproject.Examples.EmailServiceExample.SendVerificationCodeFromButton_Click">
+            <summary>
+            Example: Send verification code when user clicks "Send Code" button
+            </summary>
+        </member>
+        <member name="M:MauiAppproject.Examples.EmailServiceExample.VerifyUserCode(System.String,System.String)">
+            <summary>
+            Example: Verify the code entered by user
+            </summary>
+        </member>
+        <member name="M:MauiAppproject.Services.ReportService.AddSampleTestData">
+            <summary>
+            Add sample test data for debugging (can be called from HistoryPage)
+            </summary>
+        </member>
+        <member name="M:MauiAppproject.Services.ReportServicePro.DeleteAllReportsAsync">
+            <summary>
+            Delete all reports from the database
+            </summary>
+        </member>
+        <member name="M:MauiAppproject.Services.ReportServicePro.AddSampleTestDataAsync">
+            <summary>
+            Add sample test data for debugging
+            </summary>
+        </member>
+        <member name="M:MauiAppproject.Services.ReportServicePro.GetDatabaseStatsAsync">
+            <summary>
+            Get database statistics for debugging
+            </summary>
+        </member>
+        <member name="T:MauiAppproject.ViewModels.ReportViewModel">
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+            <inheritdoc/>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.Reports">
+            <inheritdoc cref="F:MauiAppproject.ViewModels.ReportViewModel._reports"/>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.IsLoading">
+            <inheritdoc cref="F:MauiAppproject.ViewModels.ReportViewModel._isLoading"/>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.IsEmpty">
+            <inheritdoc cref="F:MauiAppproject.ViewModels.ReportViewModel._isEmpty"/>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.StatusMessage">
+            <inheritdoc cref="F:MauiAppproject.ViewModels.ReportViewModel._statusMessage"/>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.BackCommand">
+            <inheritdoc cref="F:MauiAppproject.ViewModels.ReportViewModel._backCommand"/>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.loadReportsCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.LoadReportsCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.LoadReportsCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.LoadReportsAsync"/>.</summary>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.refreshReportsCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.RefreshReportsCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.RefreshReportsCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.RefreshReportsAsync"/>.</summary>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.addReportCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.AddReportCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.AddReportCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand`1"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.AddReportAsync(MauiAppproject.Models.IncidentReport)"/>.</summary>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.deleteReportCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.DeleteReportCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.DeleteReportCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand`1"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.DeleteReportAsync(MauiAppproject.Models.IncidentReport)"/>.</summary>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.clearAllDataCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.ClearAllDataCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.ClearAllDataCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.ClearAllDataAsync"/>.</summary>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.addTestDataCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.AddTestDataCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.AddTestDataCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.AddTestDataAsync"/>.</summary>
+        </member>
+        <member name="F:MauiAppproject.ViewModels.ReportViewModel.showDatabaseStatsCommand">
+            <summary>The backing field for <see cref="P:MauiAppproject.ViewModels.ReportViewModel.ShowDatabaseStatsCommand"/>.</summary>
+        </member>
+        <member name="P:MauiAppproject.ViewModels.ReportViewModel.ShowDatabaseStatsCommand">
+            <summary>Gets an <see cref="T:CommunityToolkit.Mvvm.Input.IAsyncRelayCommand"/> instance wrapping <see cref="M:MauiAppproject.ViewModels.ReportViewModel.ShowDatabaseStatsAsync"/>.</summary>
+        </member>
+        <member name="T:MauiAppproject.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+        <member name="T:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs">
+            <summary>
+            A helper type providing cached, reusable <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instances
+            for all properties generated with <see cref="T:CommunityToolkit.Mvvm.ComponentModel.ObservablePropertyAttribute"/>.
+            </summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.Reports">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "Reports" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsLoading">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.IsEmpty">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "IsEmpty" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.StatusMessage">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "StatusMessage" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangingArgs.BackCommand">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangingEventArgs"/> instance for all "BackCommand" generated properties.</summary>
+        </member>
+        <member name="T:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs">
+            <summary>
+            A helper type providing cached, reusable <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instances
+            for all properties generated with <see cref="T:CommunityToolkit.Mvvm.ComponentModel.ObservablePropertyAttribute"/>.
+            </summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.Reports">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "Reports" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsLoading">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsLoading" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.IsEmpty">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "IsEmpty" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.StatusMessage">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "StatusMessage" generated properties.</summary>
+        </member>
+        <member name="F:CommunityToolkit.Mvvm.ComponentModel.__Internals.__KnownINotifyPropertyChangedArgs.BackCommand">
+            <summary>The cached <see cref="T:System.ComponentModel.PropertyChangedEventArgs"/> instance for all "BackCommand" generated properties.</summary>
+        </member>
+    </members>
+</doc>

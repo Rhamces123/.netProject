@@ -1,0 +1,129 @@
+﻿using MauiAppproject.Models;
+using System.Collections.ObjectModel;
+
+namespace MauiAppproject
+{
+    public partial class HistoryPage : ContentPage
+    {
+        private ObservableCollection<IncidentReport> allReports = new();
+
+        public HistoryPage()
+        {
+            InitializeComponent();
+            LoadSampleReports();
+            UpdateUI();
+        }
+
+        private void LoadSampleReports()
+        {
+            allReports = new ObservableCollection<IncidentReport>
+            {
+                new IncidentReport
+                {
+                    Id = 1,
+                    IncidentType = "Fire",
+                    Location = "42 Main Street, Downtown",
+                    SubmittedAt = DateTime.Now.AddHours(-2),
+                    Status = "In Progress",
+                    MediaCount = 2,
+                    ReferenceNumber = "INC-001",
+                    IconEmoji = "🔥"
+                },
+                new IncidentReport
+                {
+                    Id = 2,
+                    IncidentType = "Car Accident",
+                    Location = "Intersection of Oak Ave and Pine Rd",
+                    SubmittedAt = DateTime.Now.AddHours(-5),
+                    Status = "Resolved",
+                    MediaCount = 3,
+                    ReferenceNumber = "INC-002",
+                    IconEmoji = "🚗"
+                },
+                new IncidentReport
+                {
+                    Id = 3,
+                    IncidentType = "Medical Emergency",
+                    Location = "Park Central, North Section",
+                    SubmittedAt = DateTime.Now.AddHours(-8),
+                    Status = "Acknowledged",
+                    MediaCount = 0,
+                    ReferenceNumber = "INC-003",
+                    IconEmoji = "🚑"
+                },
+                new IncidentReport
+                {
+                    Id = 4,
+                    IncidentType = "Gas Leak",
+                    Location = "Residential Zone B, Apartment 5C",
+                    SubmittedAt = DateTime.Now.AddDays(-1),
+                    Status = "Submitted",
+                    MediaCount = 1,
+                    ReferenceNumber = "INC-004",
+                    IconEmoji = "⚠️"
+                },
+                new IncidentReport
+                {
+                    Id = 5,
+                    IncidentType = "Weather Emergency",
+                    Location = "Coastal Area, Marina District",
+                    SubmittedAt = DateTime.Now.AddDays(-2),
+                    Status = "Resolved",
+                    MediaCount = 4,
+                    ReferenceNumber = "INC-005",
+                    IconEmoji = "⛈️"
+                }
+            };
+
+            ReportsCollection.ItemsSource = allReports;
+        }
+
+        private void UpdateUI()
+        {
+            ReportCountBadge.Text = allReports.Count.ToString();
+
+            if (allReports.Count == 0)
+            {
+                EmptyStateLayout.IsVisible = true;
+                ReportsCollection.IsVisible = false;
+            }
+            else
+            {
+                EmptyStateLayout.IsVisible = false;
+                ReportsCollection.IsVisible = true;
+            }
+        }
+
+        private async void OnBackClicked(object sender, EventArgs e)
+        {
+            await Navigation.PopAsync();
+        }
+
+        private async void OnRefreshClicked(object sender, EventArgs e)
+        {
+            // Simulate API call with loading delay
+            var refreshButton = sender as Button;
+            if (refreshButton != null)
+            {
+                refreshButton.IsEnabled = false;
+                refreshButton.Opacity = 0.5;
+
+                await Task.Delay(500);
+
+                // In a real app, this would fetch updated data from API
+                LoadSampleReports();
+                UpdateUI();
+
+                refreshButton.IsEnabled = true;
+                refreshButton.Opacity = 1;
+
+                await DisplayAlert("Refreshed", "Reports updated successfully", "OK");
+            }
+        }
+
+        private async void OnNewReportClicked(object sender, EventArgs e)
+        {
+            await Navigation.PushAsync(new ReportIncidentPage());
+        }
+    }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<linker>
+  <!-- Preserve the entire MauiAppproject assembly -->
+  <assembly fullname="MauiAppproject" preserve="all" />
+  
+  <!-- Preserve SQLite related types -->
+  <assembly fullname="sqlite-net-pcl" preserve="all" />
+  <assembly fullname="SQLitePCLRaw.core" preserve="all" />
+  
+  <!-- Preserve MVVM Toolkit -->
+  <assembly fullname="CommunityToolkit.Mvvm" preserve="all" />
+  
+  <!-- Preserve JSON serialization -->
+  <assembly fullname="System.Text.Json" preserve="all" />
+  
+  <!-- Preserve reflection for model properties -->
+  <type fullname="MauiAppproject.Models.IncidentReport" preserve="all" />
+  
+  <!-- Preserve service types -->
+  <type fullname="MauiAppproject.Services.DatabaseService" preserve="all" />
+  <type fullname="MauiAppproject.Services.ReportServicePro" preserve="all" />
+  <type fullname="MauiAppproject.ViewModels.ReportViewModel" preserve="all" />
+  
+  <!-- Preserve page types -->
+  <type fullname="MauiAppproject.HistoryPageMVVM" preserve="all" />
+  <type fullname="MauiAppproject.ReportIncidentPage" preserve="all" />
+</linker>

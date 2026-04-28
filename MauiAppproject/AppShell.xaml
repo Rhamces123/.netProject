@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="MauiAppproject.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:MauiAppproject"
+    Title="MauiAppproject">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+    <ShellContent
+        Title="My Reports"
+        ContentTemplate="{DataTemplate local:HistoryPageMVVM}"
+        Route="HistoryPage" />
+
+    <ShellContent
+        Title="Alerts"
+        ContentTemplate="{DataTemplate local:AlertsPage}"
+        Route="AlertsPage" />
+
+    <ShellContent
+        Title="Report"
+        ContentTemplate="{DataTemplate local:ReportIncidentPage}"
+        Route="ReportIncidentPage" />
+
+</Shell>

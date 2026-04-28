@@ -1,0 +1,191 @@
+﻿using MauiAppproject.Models;
+using MauiAppproject.Services;
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+using System.Diagnostics;
+
+namespace MauiAppproject
+{
+    public partial class HistoryPage : ContentPage
+    {
+        private ObservableCollection<IncidentReport> allReports = new();
+        public ICommand ReportTappedCommand { get; }
+
+        public HistoryPage()
+        {
+            try
+            {
+                InitializeComponent();
+                ReportTappedCommand = new Command<IncidentReport>(OnReportTapped);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] HistoryPage constructor: {ex}");
+            }
+        }
+
+        protected override void OnAppearing()
+        {
+            try
+            {
+                base.OnAppearing();
+                LoadReports();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnAppearing: {ex}");
+                MainThread.BeginInvokeOnMainThread(async () =>
+                {
+                    await DisplayAlert("Error", "Failed to load reports", "OK");
+                });
+            }
+        }
+
+        private void LoadReports()
+        {
+            try
+            {
+                Debug.WriteLine("[LOG] LoadReports - Starting");
+
+                // Get saved reports from service
+                allReports = ReportService.Instance.GetAllReports();
+                Debug.WriteLine($"[LOG] LoadReports - Got {allReports.Count} reports");
+
+                // Update UI on main thread
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    try
+                    {
+                        ReportsCollection.ItemsSource = allReports;
+                        UpdateUI();
+                        Debug.WriteLine("[LOG] LoadReports - UI Updated");
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[ERROR] LoadReports UI update: {ex}");
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] LoadReports: {ex.Message}");
+                Debug.WriteLine($"[STACK] {ex.StackTrace}");
+
+                // Ensure UI is updated even on error
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    try
+                    {
+                        allReports = new ObservableCollection<IncidentReport>();
+                        ReportsCollection.ItemsSource = allReports;
+                        UpdateUI();
+                    }
+                    catch { }
+                });
+            }
+        }
+
+        private void UpdateUI()
+        {
+            try
+            {
+                int reportCount = allReports?.Count ?? 0;
+
+                if (ReportCountBadge != null)
+                {
+                    ReportCountBadge.Text = reportCount == 1 ? "1 report submitted" : $"{reportCount} reports submitted";
+                }
+
+                if (reportCount == 0)
+                {
+                    if (EmptyStateLayout != null) EmptyStateLayout.IsVisible = true;
+                    if (ReportsCollection != null) ReportsCollection.IsVisible = false;
+                }
+                else
+                {
+                    if (EmptyStateLayout != null) EmptyStateLayout.IsVisible = false;
+                    if (ReportsCollection != null) ReportsCollection.IsVisible = true;
+                }
+
+                Debug.WriteLine("[LOG] UpdateUI - Complete");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] UpdateUI: {ex}");
+            }
+        }
+
+        private async void OnBackClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                await Navigation.PopAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnBackClicked: {ex}");
+            }
+        }
+
+        private async void OnRefreshClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                // Simulate API call with loading delay
+                var refreshButton = sender as Button;
+                if (refreshButton != null)
+                {
+                    refreshButton.IsEnabled = false;
+                    refreshButton.Opacity = 0.5;
+
+                    await Task.Delay(500);
+
+                    // Reload reports from service
+                    LoadReports();
+
+                    refreshButton.IsEnabled = true;
+                    refreshButton.Opacity = 1;
+
+                    if (allReports.Count > 0)
+                    {
+                        await DisplayAlert("Refreshed", "Reports updated successfully", "OK");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnRefreshClicked: {ex}");
+                await DisplayAlert("Error", "Failed to refresh reports", "OK");
+            }
+        }
+
+        private async void OnNewReportClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                await Navigation.PushAsync(new ReportIncidentPage());
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnNewReportClicked: {ex}");
+                await DisplayAlert("Error", "Failed to open report form", "OK");
+            }
+        }
+
+        private async void OnReportTapped(IncidentReport report)
+        {
+            try
+            {
+                if (report != null)
+                {
+                    await Navigation.PushAsync(new ReportDetailPage(report));
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ERROR] OnReportTapped: {ex}");
+                await DisplayAlert("Error", "Failed to open report details", "OK");
+            }
+        }
+    }
+}

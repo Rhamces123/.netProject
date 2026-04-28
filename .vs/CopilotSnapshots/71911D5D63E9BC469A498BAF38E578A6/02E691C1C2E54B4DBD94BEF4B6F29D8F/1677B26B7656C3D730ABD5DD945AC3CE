@@ -1,0 +1,14 @@
+﻿namespace MauiAppproject.Models
+{
+    public class IncidentReport
+    {
+        public int Id { get; set; }
+        public string IncidentType { get; set; }
+        public string Location { get; set; }
+        public DateTime SubmittedAt { get; set; }
+        public string Status { get; set; } // Submitted, Acknowledged, In Progress, Resolved
+        public int MediaCount { get; set; }
+        public string ReferenceNumber { get; set; }
+        public string IconEmoji { get; set; }
+    }
+}

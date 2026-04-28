@@ -1,0 +1,106 @@
+﻿File: MauiAppproject\MauiAppproject.csproj
+````````
+private async void OnReportIncidentTapped(object? sender, TappedEventArgs e)
+{
+    try
+    {
+        await Navigation.PushAsync(new ReportIncidentPage());
+    }
+    catch (Exception ex)
+    {
+        Debug.WriteLine($"[ERROR] {ex.Message}");
+        await DisplayAlert("Error", "Could not open Report Incident page", "OK");
+    }
+}
+
+private async void OnAlertsTapped(object? sender, TappedEventArgs e)
+{
+    try
+    {
+        await Navigation.PushAsync(new AlertsPage());
+    }
+    catch (Exception ex)
+    {
+        Debug.WriteLine($"[ERROR] {ex.Message}");
+        await DisplayAlert("Error", "Could not open Alerts page", "OK");
+    }
+}
+
+// Update all these similarly:
+// OnReportClicked
+// OnTrackerClicked  
+// OnAlertsNavClicked
+// OnProfileClicked
+
+private async void OnTakePhoto(object? sender, EventArgs e)
+{
+    try
+    {
+        if (MediaPicker.Default.IsCaptureSupported)
+        {
+            FileResult photo = await MediaPicker.Default.CapturePhotoAsync();
+            if (photo != null)
+            {
+                attachedMedia.Add(photo.FullPath);
+                UpdateMediaPreview();
+            }
+        }
+        else
+        {
+            await DisplayAlert("Camera", "Camera not available", "OK");
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        // User cancelled - ignore
+    }
+    catch (Exception ex)
+    {
+        Debug.WriteLine($"[CAMERA ERROR] {ex}");
+        await DisplayAlert("Error", $"Camera failed: {ex.Message}", "OK");
+    }
+}
+
+private async void OnTakeVideo(object? sender, EventArgs e)
+{
+    try
+    {
+        if (MediaPicker.Default.IsCaptureSupported)
+        {
+            FileResult video = await MediaPicker.Default.CaptureVideoAsync();
+            if (video != null)
+            {
+                attachedMedia.Add(video.FullPath);
+                UpdateMediaPreview();
+            }
+        }
+        else
+        {
+            await DisplayAlert("Video", "Video recording not available", "OK");
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        // User cancelled - ignore
+    }
+    catch (Exception ex)
+    {
+        Debug.WriteLine($"[VIDEO ERROR] {ex}");
+        await DisplayAlert("Error", $"Video failed: {ex.Message}", "OK");
+    }
+}
+
+private async void OnReportClicked(object? sender, EventArgs e)
+{
+    try
+    {
+        ResetNavigationColors();
+        ReportBtn.TextColor = Color.FromArgb("#FF6B6B");
+        await Navigation.PushAsync(new HistoryPage());
+    }
+    catch (Exception ex)
+    {
+        // Don't let exception crash the app
+        System.Diagnostics.Debug.WriteLine($"[ERROR] {ex}");
+    }
+}

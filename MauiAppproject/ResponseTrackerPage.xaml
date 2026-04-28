@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.ResponseTrackerPage"
+             Title="Response Tracker">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="20" Background="#FF8E53">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Text="←"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="20"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    Clicked="OnBackClicked"/>
+
+            <Label Grid.Column="1"
+                   Text="Response Tracker"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"/>
+        </Grid>
+
+        <!-- Content -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="20">
+                
+                <!-- Active Incidents -->
+                <Label Text="Active Incidents" FontSize="18" FontAttributes="Bold" TextColor="#333"/>
+                
+                <CollectionView x:Name="ActiveIncidentsCollection">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Padding="15" Margin="0,5" CornerRadius="10" HasShadow="True" BackgroundColor="White">
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="4">
+                                    
+                                    <!-- Status Icon -->
+                                    <Label Grid.Row="0" Grid.Column="0"
+                                           Text="{Binding StatusIcon}"
+                                           FontSize="24"
+                                           VerticalOptions="Center"/>
+                                    
+                                    <!-- Incident Type -->
+                                    <Label Grid.Row="0" Grid.Column="1"
+                                           Text="{Binding IncidentType}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           Margin="10,0,0,0"/>
+                                    
+                                    <!-- Response Time -->
+                                    <Label Grid.Row="0" Grid.Column="2"
+                                           Text="{Binding ResponseTime}"
+                                           FontSize="12"
+                                           TextColor="#666"
+                                           VerticalOptions="Center"/>
+
+                                    <!-- Location -->
+                                    <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                                           Text="{Binding Location}"
+                                           FontSize="14"
+                                           TextColor="#333"
+                                           Margin="0,2"/>
+
+                                    <!-- Reference -->
+                                    <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                           Text="{Binding ReferenceNumber}"
+                                           FontSize="12"
+                                           TextColor="#666"
+                                           Margin="0,2"/>
+
+                                    <!-- Status Badge -->
+                                    <Frame Grid.Row="2" Grid.Column="2"
+                                           CornerRadius="10"
+                                           Padding="0"
+                                           HasShadow="False"
+                                           BackgroundColor="{Binding StatusColor}"
+                                           HorizontalOptions="End">
+                                        <Label Text="{Binding Status}"
+                                               FontSize="10"
+                                               TextColor="White"
+                                               Padding="8,4"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"/>
+                                    </Frame>
+
+                                    <!-- Progress Bar -->
+                                    <ProgressBar Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
+                                                Progress="{Binding Progress}"
+                                                ProgressColor="{Binding ProgressColor}"
+                                                Margin="0,5,0,0"
+                                                HeightRequest="4"/>
+
+                                    <!-- Action Buttons -->
+                                    <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                                        <Button Grid.Column="0"
+                                                Text="View"
+                                                FontSize="12"
+                                                Padding="8,4"
+                                                CornerRadius="6"
+                                                BackgroundColor="#2196F3"
+                                                TextColor="White"
+                                                Command="{Binding ViewCommand}" />
+                                        <Button Grid.Column="1"
+                                                Text="Share"
+                                                FontSize="12"
+                                                Padding="8,4"
+                                                CornerRadius="6"
+                                                BackgroundColor="#FF9800"
+                                                TextColor="White"
+                                                Command="{Binding ShareCommand}" />
+                                        <Button Grid.Column="2"
+                                                Text="Call"
+                                                FontSize="12"
+                                                Padding="8,4"
+                                                CornerRadius="6"
+                                                BackgroundColor="#4CAF50"
+                                                TextColor="White"
+                                                Command="{Binding CallCommand}" />
+                                    </Grid>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- No Active Incidents -->
+                <VerticalStackLayout x:Name="NoIncidentsLayout" HorizontalOptions="Center" Spacing="15">
+                    <Label Text="📡" FontSize="60" HorizontalOptions="Center"/>
+                    <Label Text="No active incidents" FontSize="18" FontAttributes="Bold" TextColor="#666" HorizontalOptions="Center"/>
+                    <Label Text="All submitted reports have been resolved. Submit a new incident report to see it here." FontSize="14" TextColor="#999" HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+
+                <!-- Response Statistics -->
+                <Label Text="Response Statistics" FontSize="18" FontAttributes="Bold" TextColor="#333"/>
+                
+                <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" Padding="10" BackgroundColor="White" CornerRadius="10" HasShadow="True">
+                    <Frame Grid.Row="0" Grid.Column="0" BackgroundColor="#4CAF50" Padding="15" CornerRadius="8" Margin="5">
+                        <VerticalStackLayout HorizontalOptions="Center">
+                            <Label Text="{Binding ResolvedCount}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            <Label Text="Resolved" FontSize="12" TextColor="White" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <Frame Grid.Row="0" Grid.Column="1" BackgroundColor="#FF9800" Padding="15" CornerRadius="8" Margin="5">
+                        <VerticalStackLayout HorizontalOptions="Center">
+                            <Label Text="{Binding ActiveCount}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            <Label Text="Active" FontSize="12" TextColor="White" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <Frame Grid.Row="1" Grid.Column="0" BackgroundColor="#2196F3" Padding="15" CornerRadius="8" Margin="5">
+                        <VerticalStackLayout HorizontalOptions="Center">
+                            <Label Text="{Binding AvgResponseTime}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            <Label Text="Avg Response" FontSize="12" TextColor="White" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                    
+                    <Frame Grid.Row="1" Grid.Column="1" BackgroundColor="#9C27B0" Padding="15" CornerRadius="8" Margin="5">
+                        <VerticalStackLayout HorizontalOptions="Center">
+                            <Label Text="{Binding TotalCount}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            <Label Text="Total Reports" FontSize="12" TextColor="White" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                </Grid>
+
+                <!-- Emergency Contacts -->
+                <Label Text="Emergency Contacts" FontSize="18" FontAttributes="Bold" TextColor="#333"/>
+                
+                <Frame BackgroundColor="White" CornerRadius="10" Padding="15" HasShadow="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Button Text="🚑 Emergency: 911" 
+                                BackgroundColor="#F44336" 
+                                TextColor="White" 
+                                CornerRadius="8"
+                                Clicked="OnEmergencyCallClicked"/>
+                        
+                        <Button Text="👮 Police: 101" 
+                                BackgroundColor="#2196F3" 
+                                TextColor="White" 
+                                CornerRadius="8"
+                                Clicked="OnPoliceCallClicked"/>
+                        
+                        <Button Text="🔥 Fire Department: 102" 
+                                BackgroundColor="#FF9800" 
+                                TextColor="White" 
+                                CornerRadius="8"
+                                Clicked="OnFireCallClicked"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

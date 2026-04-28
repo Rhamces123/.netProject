@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppproject.ReportDetailPage"
+             Title="Report Details"
+             BackgroundColor="#F5F7FA">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Enhanced Header -->
+        <Grid Grid.Row="0" HeightRequest="90" Background="#FF6B6B">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Back Button -->
+            <Button Grid.Column="0"
+                    Text="←"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="24"
+                    WidthRequest="50"
+                    HeightRequest="100"
+                    Clicked="OnBackClicked"
+                    Margin="10,0"/>
+
+            <!-- Title and Reference -->
+            <VerticalStackLayout Grid.Column="1" 
+                                  VerticalOptions="Center" 
+                                  Margin="10,0">
+                <Label Text="Report Details"
+                       TextColor="White"
+                       FontSize="20"
+                       FontAttributes="Bold"/>
+                <Label x:Name="HeaderReferenceLabel"
+                       Text="Reference:INC-001"
+					    Margin="0,-3,10,10"
+                       TextColor="White"
+                       FontSize="12"
+                       Opacity="0.8"/>
+            </VerticalStackLayout>
+
+            <!-- Status Badge -->
+            <Frame Grid.Column="2"
+                   BackgroundColor="White"
+                   CornerRadius="15"
+                   Padding="15,8"
+                   Margin="0,15,10,10">
+                <Label x:Name="HeaderStatusLabel"
+                       Text="Submitted"
+					   Margin="0,14,0,10"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       TextColor="black"/>
+            </Frame>
+
+            <!-- Share Button -->
+            <Button Grid.Column="3"
+                    Text="Share"
+                    BackgroundColor="white"
+                    TextColor="black"
+                    BorderColor="White"
+                    BorderWidth="1"
+                    CornerRadius="15"
+                    Padding="15,8"
+                    FontSize="12"
+					FontAttributes="Bold"
+                    Margin="0,15,10,10"
+                    Clicked="OnShareClicked"/>
+        </Grid>
+
+        <!-- Main Content -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="20">
+
+                <!-- Incident Type Card -->
+                <Frame BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <!-- Icon -->
+                        <Frame Grid.Column="0"
+                               WidthRequest="60" HeightRequest="60"
+                               BackgroundColor="#FFF3E0"
+                               CornerRadius="30"
+                               Padding="0"
+                               Margin="0,0,15,0">
+                            <Label x:Name="IncidentIconLabel"
+                                   Text="🔥"
+                                   FontSize="30"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Frame>
+                        
+                        <!-- Incident Info -->
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label x:Name="IncidentTypeLabel"
+                                   Text="Fire Emergency"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#333"/>
+                            <Label Text="Incident Type"
+                                   FontSize="12"
+                                   TextColor="#666"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Frame>
+
+                <!-- Location Card -->
+                <Frame BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Text="📍"
+                                   FontSize="20"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                                   Text="Location"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                        
+                        <Frame BackgroundColor="#F8F9FA" CornerRadius="10" Padding="15">
+                            <Label x:Name="LocationLabel"
+                                   Text="123 Main Street, Downtown District, City"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   LineBreakMode="WordWrap"/>
+                        </Frame>
+
+                        <!-- GPS Coordinates -->
+                        <Grid x:Name="GPSGrid" IsVisible="False" ColumnDefinitions="Auto,*,Auto,*">
+                            <Label Grid.Column="0" Text="🌍" FontSize="16"/>
+                            <Label Grid.Column="1" x:Name="LatitudeLabel" Text="Lat: 40.7128" FontSize="12" TextColor="#666" Margin="5,0"/>
+                            <Label Grid.Column="2" Text="🌍" FontSize="16"/>
+                            <Label Grid.Column="3" x:Name="LongitudeLabel" Text="Lng: -74.0060" FontSize="12" TextColor="#666" Margin="5,0"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Description Card -->
+                <Frame x:Name="DescriptionFrame"
+                       BackgroundColor="White" 
+                       CornerRadius="15" 
+                       Padding="20" 
+                       HasShadow="True"
+                       IsVisible="False">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Text="📝"
+                                   FontSize="20"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                                   Text="Description"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                        
+                        <Frame BackgroundColor="#F8F9FA" CornerRadius="10" Padding="15">
+                            <Label x:Name="DescriptionLabel"
+                                   Text="No description provided"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   LineBreakMode="WordWrap"/>
+                        </Frame>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Media Attachments Card -->
+                <Frame x:Name="MediaFrame" 
+                       BackgroundColor="White" 
+                       CornerRadius="15" 
+                       Padding="20" 
+                       HasShadow="True"
+                       IsVisible="False">
+                    <VerticalStackLayout Spacing="15">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Text="📁"
+                                   FontSize="20"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                                   Text="Media Attachments"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                        
+                        <!-- Media Collection -->
+                        <CollectionView x:Name="MediaCollectionView"
+                                        ItemsLayout="VerticalList, 1"
+                                        HeightRequest="120">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Frame BackgroundColor="#F8F9FA"
+                                           CornerRadius="10"
+                                           Padding="15"
+                                           Margin="0,5"
+                                           HasShadow="False">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <!-- Media Type Icon -->
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding MediaTypeIcon}"
+                                                   FontSize="24"
+                                                   VerticalOptions="Center"
+                                                   Margin="0,0,15,0"/>
+                                            
+                                            <!-- File Info -->
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                                <Label Text="{Binding FileName}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#333"/>
+                                                <Label Text="{Binding FileSize}"
+                                                       FontSize="12"
+                                                       TextColor="#666"/>
+                                            </VerticalStackLayout>
+                                            
+                                            <!-- View Button -->
+                                            <Label Grid.Column="0"
+                                                   Grid.ColumnSpan="2"
+                                                   Text="Tap to view →"
+                                                   FontSize="12"
+                                                   TextColor="#FF6B6B"
+                                                   HorizontalOptions="End"
+                                                   VerticalOptions="Center"/>
+                                        </Grid>
+                                        
+                                        <!-- Tap Gesture -->
+                                        <Frame.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnMediaTapped"/>
+                                        </Frame.GestureRecognizers>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        
+                        <!-- No Media Message -->
+                        <Label x:Name="NoMediaLabel"
+                               Text="No media files attached"
+                               FontSize="14"
+                               TextColor="#999"
+                               HorizontalOptions="Center"
+                               IsVisible="False"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Report Details Card -->
+                <Frame BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                    <VerticalStackLayout Spacing="15">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Text="ℹ️"
+                                   FontSize="20"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                                   Text="Report Details"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                        
+                        <!-- Detail Grid -->
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+                            <!-- Reporter Name -->
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="👤 Reporter:"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Row="0" Grid.Column="1"
+                                   x:Name="ReporterNameLabel"
+                                   Text="Anonymous"
+                                   FontSize="14"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                            
+                            <!-- Severity -->
+                            <Label Grid.Row="1" Grid.Column="0"
+                                   Text="⚠️ Severity:"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   VerticalOptions="Center"/>
+                            <Frame Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                   BackgroundColor="{Binding GetSeverityColor}"
+                                   CornerRadius="12"
+                                   Padding="12,6"
+                                   HorizontalOptions="Start"
+                                   Margin="85,4,0,0">
+                                <Label x:Name="SeverityLabel"
+                                       Text="Medium"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="White"/>
+                            </Frame>
+                            
+                            <!-- Date & Time -->
+                            <Label Grid.Row="2" Grid.Column="0"
+                                   Text="📅 Date:"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Row="2" Grid.Column="1"
+                                   x:Name="DateLabel"
+                                   Text="Feb 17, 2026 • 15:30"
+                                   FontSize="14"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                            
+                            <!-- Reference Number -->
+                            <Label Grid.Row="3" Grid.Column="0"
+                                   Text="🔖 Reference:"
+                                   FontSize="14"
+                                   TextColor="#666"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Row="3" Grid.Column="1"
+                                   x:Name="ReferenceNumberLabel"
+                                   Text="INC-001"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#FF6B6B"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Actions Card -->
+                <Frame BackgroundColor="White" CornerRadius="15" Padding="20" HasShadow="True">
+                    <VerticalStackLayout Spacing="15">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Text="⚡"
+                                   FontSize="20"
+                                   VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                                   Text="Actions"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#333"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+                        
+                        <!-- Action Buttons -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Grid.Column="0"
+                                    Text="Update Status"
+                                    BackgroundColor="#2196F3"
+                                    TextColor="White"
+                                    CornerRadius="10"
+                                    Padding="15,12"
+                                    FontSize="14"
+                                    Clicked="OnUpdateStatusClicked"/>
+                            
+                            <Button Grid.Column="1"
+                                    Text="Delete Report"
+                                    BackgroundColor="#F44336"
+                                    TextColor="White"
+                                    CornerRadius="10"
+                                    Padding="15,12"
+                                    FontSize="14"
+                                    Clicked="OnDeleteClicked"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

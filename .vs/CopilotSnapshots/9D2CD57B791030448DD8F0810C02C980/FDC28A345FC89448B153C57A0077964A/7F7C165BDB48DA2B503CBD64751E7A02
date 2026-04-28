@@ -1,0 +1,558 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:MauiAppproject.ViewModels"
+             xmlns:local="clr-namespace:MauiAppproject"
+             x:Class="MauiAppproject.HistoryPageMVVM"
+             x:Name="ThisPage"
+             Title="My Reports">
+
+    <ContentPage.BindingContext>
+        <viewModels:ReportViewModel/>
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="0">
+        <!-- Media Viewer Overlay Dialog -->
+        <Grid x:Name="MediaDialogOverlay"
+              Grid.Row="0" Grid.RowSpan="2"
+              Grid.ZIndex="2"
+              BackgroundColor="#CC000000"
+              IsVisible="False">
+            <Frame x:Name="MediaViewerDialog"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"
+                   BackgroundColor="Black"
+                   CornerRadius="16"
+                   Padding="0"
+                   HasShadow="True"
+                   WidthRequest="340"
+                   HeightRequest="400">
+                <Grid RowDefinitions="Auto,*">
+                    <!-- Media Header -->
+                    <Frame Grid.Row="0"
+                           BackgroundColor="#333"
+                           CornerRadius="16,16,0,0"
+                           Padding="12,10"
+                           HasShadow="False">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0"
+                                   x:Name="MediaDialogTitle"
+                                   Text="Media Viewer"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   VerticalOptions="Center"/>
+                            <Button Grid.Column="1"
+                                    Text="✕"
+                                    BackgroundColor="Transparent"
+                                    TextColor="White"
+                                    FontSize="16"
+                                    WidthRequest="36"
+                                    HeightRequest="36"
+                                    Clicked="OnCloseMediaDialogClicked"/>
+                        </Grid>
+                    </Frame>
+
+                    <!-- Media Content -->
+                    <Grid Grid.Row="1" x:Name="MediaContentGrid">
+                        <!-- Image Viewer -->
+                        <ScrollView x:Name="ImageScrollView" IsVisible="False">
+                            <Image x:Name="DialogMediaImage"
+                                   Aspect="AspectFit"
+                                   VerticalOptions="Center"
+                                   HorizontalOptions="Center"/>
+                        </ScrollView>
+                        
+                        <!-- Video Player Placeholder -->
+                        <Grid x:Name="VideoPlaceholderGrid" IsVisible="False">
+                            <Frame BackgroundColor="#222"
+                                   CornerRadius="0,0,16,16"
+                                   Padding="0"
+                                   HasShadow="False">
+                                <VerticalStackLayout Spacing="15" VerticalOptions="Center">
+                                    <Frame BackgroundColor="#80000000"
+                                           CornerRadius="40"
+                                           Padding="0"
+                                           WidthRequest="70"
+                                           HeightRequest="70"
+                                           HorizontalOptions="Center">
+                                        <Label Text="▶"
+                                               FontSize="36"
+                                               TextColor="White"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"/>
+                                    </Frame>
+                                    <Label Text="Video"
+                                           FontSize="14"
+                                           TextColor="#AAA"
+                                           HorizontalOptions="Center"/>
+                                    <Button x:Name="PlayVideoButton"
+                                            Text="Play Video"
+                                            BackgroundColor="#FF6B6B"
+                                            TextColor="White"
+                                            CornerRadius="10"
+                                            HeightRequest="44"
+                                            WidthRequest="180"
+                                            Clicked="OnPlayVideoClicked"/>
+                                </VerticalStackLayout>
+                            </Frame>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Frame>
+        </Grid>
+
+        <!-- Overlay for custom dialog -->
+        <Grid x:Name="DialogOverlay"
+              Grid.Row="0" Grid.RowSpan="2"
+              Grid.ZIndex="1"
+              BackgroundColor="#80000000"
+              IsVisible="False">
+            <Frame x:Name="ReportDetailDialog"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"
+                   BackgroundColor="White"
+                   CornerRadius="20"
+                   Padding="0"
+                   HasShadow="True"
+                   WidthRequest="320">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <!-- Dialog Header -->
+                    <Frame Grid.Row="0"
+                           BackgroundColor="#FF6B6B"
+                           CornerRadius="20,20,0,0"
+                           Padding="16,12"
+                           HasShadow="False">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0"
+                                   Text="Report Details"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   VerticalOptions="Center"/>
+                            <Button Grid.Column="1"
+                                    Text="✕"
+                                    BackgroundColor="Transparent"
+                                    TextColor="White"
+                                    FontSize="16"
+                                    WidthRequest="36"
+                                    HeightRequest="36"
+                                    Clicked="OnCloseDialogClicked"/>
+                        </Grid>
+                    </Frame>
+
+                    <!-- Dialog Content -->
+                    <ScrollView Grid.Row="1" Padding="16,12">
+                        <VerticalStackLayout Spacing="12">
+                            <!-- Reference Number Badge -->
+                            <Frame BackgroundColor="#FFF3E0"
+                                   CornerRadius="12"
+                                   Padding="12,8"
+                                   HasShadow="False"
+                                   HorizontalOptions="Center">
+                                <Label x:Name="DialogReferenceNumber"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#E65100"/>
+                            </Frame>
+
+                            <!-- Status & Severity Row -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Frame Grid.Column="0" CornerRadius="10" Padding="10,6" HasShadow="False">
+                                    <Frame.BackgroundColor>
+                                        <Binding Source="{x:Reference DialogStatusLabel}" Path="Text">
+                                            <Binding.Converter>
+                                                <local:StatusToColorConverter/>
+                                            </Binding.Converter>
+                                        </Binding>
+                                    </Frame.BackgroundColor>
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Status" FontSize="10" TextColor="White" Opacity="0.9"/>
+                                        <Label x:Name="DialogStatusLabel" FontSize="13" FontAttributes="Bold" TextColor="White"/>
+                                    </VerticalStackLayout>
+                                </Frame>
+                                <Frame Grid.Column="1" BackgroundColor="#ECEFF1" CornerRadius="10" Padding="10,6" HasShadow="False">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Severity" FontSize="10" TextColor="#666"/>
+                                        <Label x:Name="DialogSeverityLabel" FontSize="13" FontAttributes="Bold" TextColor="#333"/>
+                                    </VerticalStackLayout>
+                                </Frame>
+                            </Grid>
+
+                            <!-- Type -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Frame BackgroundColor="#F5F5F5" CornerRadius="8" Padding="8" HasShadow="False">
+                                    <Label Text="📋" FontSize="18"/>
+                                </Frame>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Incident Type" FontSize="11" TextColor="#888"/>
+                                    <Label x:Name="DialogTypeLabel" FontSize="14" TextColor="#333" FontAttributes="Bold"/>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Location -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Frame BackgroundColor="#F5F5F5" CornerRadius="8" Padding="8" HasShadow="False">
+                                    <Label Text="📍" FontSize="18"/>
+                                </Frame>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Location" FontSize="11" TextColor="#888"/>
+                                    <Label x:Name="DialogLocationLabel" FontSize="14" TextColor="#333"/>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Description -->
+                            <Frame BackgroundColor="#FAFAFA" CornerRadius="10" Padding="12" HasShadow="False">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="📝 Description" FontSize="12" TextColor="#666" FontAttributes="Bold"/>
+                                    <Label x:Name="DialogDescriptionLabel" FontSize="13" TextColor="#333"/>
+                                </VerticalStackLayout>
+                            </Frame>
+
+                            <!-- Media Files - Tappable to view -->
+                            <Frame x:Name="DialogMediaFrame" 
+                                   BackgroundColor="#E8F5E9" 
+                                   CornerRadius="10" 
+                                   Padding="12" 
+                                   HasShadow="False">
+                                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="📁" FontSize="16"/>
+                                    <Label x:Name="DialogMediaLabel" FontSize="13" TextColor="#2E7D32" FontAttributes="Bold"/>
+                                </HorizontalStackLayout>
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnMediaLabelTapped"/>
+                                </Frame.GestureRecognizers>
+                            </Frame>
+
+                            <!-- Submitted Date -->
+                            <Frame BackgroundColor="#E3F2FD" CornerRadius="10" Padding="10" HasShadow="False">
+                                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="📅" FontSize="16"/>
+                                    <Label x:Name="DialogDateLabel" FontSize="12" TextColor="#1565C0"/>
+                                </HorizontalStackLayout>
+                            </Frame>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <!-- Dialog Footer -->
+                    <Grid Grid.Row="2" Padding="16" BackgroundColor="#F5F5F5">
+                        <Button Text="Close"
+                                BackgroundColor="#FF6B6B"
+                                TextColor="White"
+                                CornerRadius="10"
+                                HeightRequest="44"
+                                Clicked="OnCloseDialogClicked"/>
+                    </Grid>
+                </Grid>
+            </Frame>
+        </Grid>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="12,10"  Background="#FF6B6B">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Text="←"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="20"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    Command="{Binding BackCommand}"/>
+
+            <Label Grid.Column="1"
+                   Text="My Reports"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"/>
+
+            <Button Grid.Column="2"
+                    Text="↻"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="18"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    Command="{Binding RefreshReportsCommand}"/>
+
+            <Button Grid.Column="3"
+                    Text="+"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    FontSize="20"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    Command="{Binding AddReportCommand}"/>
+        </Grid>
+
+        <!-- Content -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="12" Spacing="12">
+                
+                <!-- Status Message -->
+                <Label Text="{Binding StatusMessage}"
+                       TextColor="#888"
+                       FontSize="12"
+                       HorizontalOptions="Center"
+                       IsVisible="{Binding StatusMessage, Converter={StaticResource StringToBoolConverter}}"/>
+
+                <!-- Loading Indicator -->
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   IsVisible="{Binding IsLoading}"
+                                   HorizontalOptions="Center"
+                                   Color="#FF6B6B"/>
+
+                <!-- Action Buttons -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Padding="0,6" IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBoolConverter}}">
+                    <Button Grid.Column="0"
+                            Text="Clear All Data"
+                            BackgroundColor="#F44336"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="44"
+                            Padding="12,0"
+                            FontSize="13"
+                            HorizontalOptions="Fill"
+                            Command="{Binding ClearAllDataCommand}"/>
+                    <Button Grid.Column="1"
+                            Text="Add Test Data"
+                            BackgroundColor="#4CAF50"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="44"
+                            Padding="12,0"
+                            FontSize="13"
+                            HorizontalOptions="Fill"
+                            Command="{Binding AddTestDataCommand}"/>
+                </Grid>
+
+                <!-- Empty State -->
+                <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center"
+                                    Spacing="20">
+                    <Label Text="📋"
+                           FontSize="60"
+                           HorizontalOptions="Center"/>
+                    <Label Text="No reports submitted yet"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#666"
+                           HorizontalOptions="Center"/>
+                    <Label Text="Submit your first incident report to see it here"
+                           FontSize="14"
+                           TextColor="#999"
+                           HorizontalOptions="Center"/>
+                    <Button Text="Submit First Report"
+                            BackgroundColor="#FF6B6B"
+                            TextColor="White"
+                            CornerRadius="20"
+                            Padding="20,10"
+                            Command="{Binding AddReportCommand}"/>
+                </VerticalStackLayout>
+
+                <!-- Reports Collection -->
+                <CollectionView ItemsSource="{Binding Reports}"
+                                Margin="0,4,0,12"
+                                IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBoolConverter}}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Padding="0" 
+                                   Margin="0,6"
+                                   CornerRadius="15"
+                                   HasShadow="True"
+                                   BackgroundColor="White">
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" 
+                                      ColumnDefinitions="*,Auto">
+                                    
+                                    <!-- Header Section with Type and Status -->
+                                    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                                          Padding="16,12" 
+                                          BackgroundColor="{Binding GetStatusColor}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- Incident Icon -->
+                                        <Frame Grid.Column="0"
+                                               WidthRequest="40" HeightRequest="40"
+                                               BackgroundColor="White"
+                                               CornerRadius="20"
+                                               Padding="0"
+                                               Margin="0,0,10,0">
+                                            <Label Text="{Binding IconEmoji}"
+                                                   FontSize="20"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"/>
+                                        </Frame>
+                                        
+                                        <!-- Incident Type and Reference -->
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="{Binding IncidentType}"
+                                                   FontSize="16"
+                                                   FontAttributes="Bold"
+                                                   TextColor="White"/>
+                                            <Label Text="{Binding ReferenceNumber}"
+                                                   FontSize="12"
+                                                   TextColor="White"
+                                                   Opacity="0.8"/>
+                                        </VerticalStackLayout>
+                                        
+                                        <!-- Status Badge -->
+                                        <Frame Grid.Column="2"
+                                               BackgroundColor="White"
+                                               CornerRadius="12"
+                                               Padding="12,6">
+                                            <Label Text="{Binding Status}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{Binding GetStatusColor}"/>
+                                        </Frame>
+                                    </Grid>
+                                    
+                                    <!-- Location Section -->
+                                    <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                          Padding="16,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <Label Grid.Column="0"
+                                               Text="📍"
+                                               FontSize="16"
+                                               VerticalOptions="Start"
+                                               Margin="0,0,8,0"/>
+                                        
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Location}"
+                                               FontSize="14"
+                                               TextColor="#333"
+                                               LineBreakMode="WordWrap"/>
+                                    </Grid>
+                                    
+                                    <!-- Description Section (if available) -->
+                                    <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                          Padding="16,0,16,12"
+                                          IsVisible="{Binding Description, Converter={StaticResource StringToBoolConverter}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <Label Grid.Column="0"
+                                               Text="📝"
+                                               FontSize="16"
+                                               VerticalOptions="Start"
+                                               Margin="0,0,8,0"/>
+                                        
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Description}"
+                                               FontSize="14"
+                                               TextColor="#666"
+                                               LineBreakMode="WordWrap"/>
+                                    </Grid>
+                                    
+                                    <!-- Media Count Section -->
+                                    <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                          Padding="16,0,16,12"
+                                          IsVisible="{Binding MediaCount, Converter={StaticResource CountToBoolConverter}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <Label Grid.Column="0"
+                                               Text="📁"
+                                               FontSize="16"
+                                               VerticalOptions="Center"
+                                               Margin="0,0,8,0"/>
+                                        
+                                        <Label Grid.Column="1"
+                                               Text="{Binding MediaCount, StringFormat='{0} media files attached'}"
+                                               FontSize="13"
+                                               TextColor="#666"
+                                               VerticalOptions="Center"/>
+                                    </Grid>
+                                    
+                                    <!-- Footer with Time and Actions -->
+                                    <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                          Padding="16,12"
+                                          BackgroundColor="#F8F9FA">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- Time and Severity -->
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                            <Label Text="{Binding SubmittedAt, StringFormat='{0:MMM dd, yyyy • HH:mm}'}"
+                                                   FontSize="12"
+                                                   TextColor="#666"/>
+                                            <Label Text="{Binding Severity, StringFormat='Severity: {0}'}"
+                                                   FontSize="11"
+                                                   TextColor="{Binding GetSeverityColor}"
+                                                   FontAttributes="Bold"/>
+                                        </VerticalStackLayout>
+                                        
+                                        <!-- View Details Button -->
+                                        <Button Grid.Column="1"
+                                                Text="View Details →"
+                                                BackgroundColor="Transparent"
+                                                TextColor="#FF6B6B"
+                                                BorderColor="#FF6B6B"
+                                                BorderWidth="1"
+                                                CornerRadius="10"
+                                                HeightRequest="36"
+                                                Padding="12,0"
+                                                FontSize="12"
+                                                Command="{Binding Source={x:Reference ThisPage}, Path=ReportTappedCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                    
+                                </Grid>
+
+                                <!-- Tap Gesture for entire card -->
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={x:Reference ThisPage}, Path=ReportTappedCommand}"
+                                                          CommandParameter="{Binding}"/>
+                                </Frame.GestureRecognizers>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Debug Section (Remove in production) -->
+                <VerticalStackLayout Spacing="10" Padding="15"
+                                    BackgroundColor="#FFF3E0"
+                                    IsVisible="False">
+                    <Label Text="Debug Options"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#E65100"/>
+                    <Button Text="Add Test Data"
+                            BackgroundColor="#FF9800"
+                            TextColor="White"
+                            CornerRadius="5"
+                            Command="{Binding AddTestDataCommand}"/>
+                    <Button Text="Show Database Stats"
+                            BackgroundColor="#2196F3"
+                            TextColor="White"
+                            CornerRadius="5"
+                            Command="{Binding ShowDatabaseStatsCommand}"/>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

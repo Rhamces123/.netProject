@@ -1,0 +1,94 @@
+﻿using MauiAppproject.Models;
+
+namespace MauiAppproject
+{
+    public partial class ReportDetailPage : ContentPage
+    {
+        private IncidentReport _report;
+
+        public ReportDetailPage(IncidentReport report)
+        {
+            InitializeComponent();
+            _report = report;
+            LoadReportDetails();
+        }
+
+        private void LoadReportDetails()
+        {
+            if (_report == null) return;
+
+            // Set header icon and type
+            IncidentIcon.Text = _report.IconEmoji;
+            IncidentTypeValue.Text = _report.IncidentType;
+            ReferenceLabel.Text = $"#{_report.ReferenceNumber}";
+            StatusLabel.Text = _report.Status;
+            DateLabel.Text = _report.SubmittedAt.ToString("MMM dd, yyyy HH:mm");
+            LocationLabel.Text = _report.Location;
+
+            // Load media
+            LoadMedia();
+        }
+
+        private void LoadMedia()
+        {
+            if (_report.MediaPaths != null && _report.MediaPaths.Count > 0)
+            {
+                // Convert file paths to ImageSource objects
+                var mediaSources = _report.MediaPaths
+                    .Where(path => File.Exists(path))
+                    .Select(path => (object)ImageSource.FromFile(path))
+                    .ToList();
+
+                if (mediaSources.Count > 0)
+                {
+                    MediaCollection.ItemsSource = mediaSources;
+                    NoMediaLayout.IsVisible = false;
+                    MediaCollection.IsVisible = true;
+                }
+                else
+                {
+                    ShowNoMedia();
+                }
+            }
+            else
+            {
+                ShowNoMedia();
+            }
+        }
+
+        private void ShowNoMedia()
+        {
+            NoMediaLayout.IsVisible = true;
+            MediaCollection.IsVisible = false;
+        }
+
+        private async void OnBackClicked(object sender, EventArgs e)
+        {
+            await Navigation.PopAsync();
+        }
+
+        private async void OnViewAllClicked(object sender, EventArgs e)
+        {
+            await DisplayAlert("View All", "Opening full report view...", "OK");
+            // Could implement full-screen media viewer here
+        }
+
+        private async void OnEditStatusClicked(object sender, EventArgs e)
+        {
+            string action = await DisplayActionSheet(
+                "Update Status",
+                "Cancel",
+                null,
+                "Acknowledged",
+                "In Progress",
+                "Resolved");
+
+            if (!string.IsNullOrEmpty(action) && action != "Cancel")
+            {
+                _report.Status = action;
+                StatusLabel.Text = action;
+                await DisplayAlert("Success", $"Status updated to {action}", "OK");
+            }
+        }
+    }
+}
