@@ -130,8 +130,8 @@
               "Title": "Microsoft.Android.Sdk.ILLink.targets",
               "DocumentMoniker": "C:\\Program Files\\dotnet\\packs\\Microsoft.Android.Sdk.Windows\\36.1.2\\targets\\Microsoft.Android.Sdk.ILLink.targets",
               "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\Program Files\\dotnet\\packs\\Microsoft.Android.Sdk.Windows\\36.1.2\\targets\\Microsoft.Android.Sdk.ILLink.targets",
-              "ToolTip": "C:\\Program Files\\dotnet\\packs\\Microsoft.Android.Sdk.Windows\\36.1.2\\targets\\Microsoft.Android.Sdk.ILLink.targets*",
-              "RelativeToolTip": "..\\..\\..\\..\\..\\Program Files\\dotnet\\packs\\Microsoft.Android.Sdk.Windows\\36.1.2\\targets\\Microsoft.Android.Sdk.ILLink.targets*",
+              "ToolTip": "C:\\Program Files\\dotnet\\packs\\Microsoft.Android.Sdk.Windows\\36.1.2\\targets\\Microsoft.Android.Sdk.ILLink.targets",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\Program Files\\dotnet\\packs\\Microsoft.Android.Sdk.Windows\\36.1.2\\targets\\Microsoft.Android.Sdk.ILLink.targets",
               "ViewState": "AgIAAFYAAAAAAAAAAAAwwGYAAAB4AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
               "WhenOpened": "2026-04-28T02:06:40.896Z",
@@ -150,10 +150,6 @@
               "EditorCaption": ""
             },
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{b2375e54-d885-3426-9cf9-ca48e71a58bc}"
-            },
-            {
               "$type": "Document",
               "DocumentIndex": 1,
               "Title": "launchSettings.json",
@@ -163,8 +159,7 @@
               "RelativeToolTip": "MauiAppproject\\Properties\\launchSettings.json",
               "ViewState": "AgIAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-04-28T01:33:04.427Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-04-28T01:33:04.427Z"
             },
             {
               "$type": "Document",
